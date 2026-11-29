@@ -162,7 +162,9 @@ O projeto tem como objetivo aplicar, na prática, conceitos de desenvolvimento w
 ## 👨‍💻 Desenvolvedores
 
 **Luis Felipe Linhares Pereira**
+
 **José Samuel Silva Lima**
+
 **Renan Medeiros Nogueira**
 
 Bacharelado em Sistemas de Informação — UFRN / CERES.
