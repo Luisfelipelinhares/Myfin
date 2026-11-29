@@ -1,5 +1,9 @@
+import dns from "node:dns";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+
+// Evita timeout/fetch failed em Node 18 quando o IPv6 do ambiente não roteia para o Supabase
+dns.setDefaultResultOrder("ipv4first");
 
 /**
  * Cria o cliente Supabase para uso em Server Components, Server Actions e Route Handlers.
