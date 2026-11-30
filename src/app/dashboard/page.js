@@ -1,16 +1,35 @@
+import { redirect } from "next/navigation";
+import { getPrivateData } from "@/lib/data";
+import { currentMonth } from "@/lib/finance";
 import Navbar from "@/components/layout/Navbar";
+import DashboardClient from "@/components/dashboard/DashboardClient";
 
-export default function DashboardPage() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Dashboard",
+};
+
+export default async function DashboardPage({ searchParams }) {
+  const { month = currentMonth() } = await searchParams;
+  const { user, profile, transactions } = await getPrivateData({ month: null });
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar activePath="/dashboard" />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Autenticação concluída! Na próxima etapa implementaremos o saldo,
-          totais de receitas/despesas e gráficos dinâmicos aqui.
-        </p>
-      </main>
+    <div className="min-h-screen bg-slate-100">
+      <Navbar
+        activePath="/dashboard"
+        userName={profile?.name}
+        userEmail={user.email}
+      />
+      <DashboardClient
+        initialTransactions={transactions}
+        month={month}
+        userName={profile?.name || user.email}
+      />
     </div>
   );
 }
