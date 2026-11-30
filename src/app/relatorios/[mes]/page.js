@@ -60,16 +60,10 @@ export default async function RelatorioMesPage({ params }) {
         </Link>
 
         <PageHeader
-          eyebrow="Rota dinâmica"
+          eyebrow="Relatório mensal"
           title={`Relatório de ${formatMonth(mes)}`}
           description="Página individual gerada a partir do parâmetro da URL."
         />
-
-        <div className="mb-6 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
-          <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0" />
-          Esta rota não usa geração estática: dados pessoais não podem ser
-          pré-renderizados. O SSG/ISR é demonstrado nas páginas públicas de estudo.
-        </div>
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Saldo" value={formatCurrency(totals.balance)} icon={LockKeyhole} />

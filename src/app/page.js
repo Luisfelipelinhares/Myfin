@@ -74,10 +74,10 @@ export default function HomePage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/estudo/receita-13"
+              href="/login"
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              Ver receitas aplicadas
+              Já tenho conta
             </Link>
           </div>
         </div>

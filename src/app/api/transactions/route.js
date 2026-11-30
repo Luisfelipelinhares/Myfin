@@ -4,7 +4,7 @@ import { getPrivateData } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 /**
- * API própria (Receita 19): endpoint JSON protegido por autenticação.
+ * API própria: endpoint JSON protegido por autenticação.
  * O client component usa esta rota para atualizar a lista sem recarregar a página.
  */
 export async function GET(request) {

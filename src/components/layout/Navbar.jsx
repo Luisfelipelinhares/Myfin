@@ -6,7 +6,6 @@ import {
   BarChart3,
   UserRound,
   LogOut,
-  GraduationCap,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/actions/auth";
@@ -111,16 +110,6 @@ export default async function Navbar({ activePath = "", userName, userEmail }) {
             );
           })}
         </nav>
-
-        <div className="rounded-xl bg-slate-50 p-3">
-          <Link
-            href="/estudo/receita-13"
-            className="flex items-start gap-2 text-xs text-slate-500 transition hover:text-emerald-700"
-          >
-            <GraduationCap className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>Receitas 13 a 21 aplicadas no projeto</span>
-          </Link>
-        </div>
 
         <div className="mt-4 flex items-center gap-3 border-t border-slate-200 pt-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">

@@ -74,8 +74,6 @@ myfin/
 │   │   ├── movimentacoes/
 │   │   ├── relatorios/
 │   │   │   └── [mes]/
-│   │   ├── estudo/
-│   │   │   └── [receita]/
 │   │   ├── api/
 │   │   │   └── transactions/
 │   │   ├── minha-conta/
@@ -93,8 +91,6 @@ myfin/
 │   └── actions/
 ├── supabase/
 │   └── schema.sql
-├── docs/
-│   └── RECEITAS-13-21.md
 ├── .env.local
 ├── .env.example
 ├── .gitignore
@@ -186,12 +182,6 @@ npm run start
 ```
 
 Acesse `http://localhost:3000`.
-
-## 📚 Receitas 13 a 21
-
-O mapa completo de cada assunto aplicado está em `docs/RECEITAS-13-21.md`.
-Resumo: páginas e componentes, layout/links, data fetching no servidor, `next/form`,
-Client Components com estado, API própria, Server Actions, rotas dinâmicas e SSG/ISR.
 
 ## 🔐 Segurança
 
