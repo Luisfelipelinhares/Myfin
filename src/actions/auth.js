@@ -4,6 +4,28 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+function friendlyAuthError(error) {
+  const message = (error?.message || "").toLowerCase();
+
+  if (message.includes("fetch failed")) {
+    return "Falha de conexão com o Supabase. Tente novamente em alguns segundos.";
+  }
+
+  if (message.includes("email not confirmed")) {
+    return "E-mail ainda não confirmado. Confirme o cadastro ou desative 'Confirm email' no Supabase.";
+  }
+
+  if (message.includes("invalid login credentials")) {
+    return "E-mail ou senha inválidos.";
+  }
+
+  if (message.includes("user already registered")) {
+    return "Este e-mail já possui uma conta. Faça login.";
+  }
+
+  return error?.message || "Não foi possível concluir a operação.";
+}
+
 export async function login(prevState, formData) {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
@@ -16,21 +38,7 @@ export async function login(prevState, formData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    console.error("Erro no login:", error.message);
-    const msg = error.message.toLowerCase();
-    if (msg.includes("fetch failed")) {
-      return {
-        error:
-          "Falha de conexão com o Supabase. Tente novamente em alguns segundos.",
-      };
-    }
-    if (msg.includes("email not confirmed")) {
-      return {
-        error:
-          "E-mail ainda não confirmado. Verifique sua caixa de entrada ou desative 'Confirm email' no Supabase.",
-      };
-    }
-    return { error: "E-mail ou senha inválidos." };
+    return { error: friendlyAuthError(error) };
   }
 
   revalidatePath("/", "layout");
@@ -52,16 +60,23 @@ export async function signup(prevState, formData) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: {
-      data: { name },
-    },
+    options: { data: { name } },
   });
 
   if (error) {
-    return { error: error.message || "Não foi possível criar a conta." };
+    return { error: friendlyAuthError(error) };
   }
 
-  // Se a confirmação de e-mail estiver ativa no Supabase, session vem null
+  // O trigger do schema.sql já cria o perfil. Este upsert é uma rede de segurança
+  // caso o SQL ainda não tenha sido executado no projeto Supabase.
+  if (data.user) {
+    await supabase.from("profiles").upsert(
+      { id: data.user.id, name },
+      { onConflict: "id" }
+    );
+  }
+
+  // Com confirmação de e-mail ativa, a sessão ainda não existe.
   if (!data.session) {
     return {
       success:
@@ -96,16 +111,22 @@ export async function updateProfile(prevState, formData) {
     redirect("/login");
   }
 
-  const { error } = await supabase
+  const { data: existingProfile } = await supabase
     .from("profiles")
-    .update({ name })
-    .eq("id", user.id);
+    .select("id")
+    .eq("id", user.id)
+    .maybeSingle();
 
-  if (error) {
-    return { error: "Erro ao atualizar perfil." };
+  const result = existingProfile
+    ? await supabase.from("profiles").update({ name }).eq("id", user.id)
+    : await supabase.from("profiles").insert({ id: user.id, name });
+
+  if (result.error) {
+    return { error: `Erro ao atualizar perfil: ${result.error.message}` };
   }
 
-  revalidatePath("/minha-conta");
-  revalidatePath("/dashboard");
+  await supabase.auth.updateUser({ data: { name } });
+
+  revalidatePath("/", "layout");
   return { success: "Nome atualizado com sucesso!" };
 }

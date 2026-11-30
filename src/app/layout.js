@@ -1,15 +1,18 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "MyFin — Controle Financeiro Pessoal",
+  title: {
+    default: "MyFin — Controle Financeiro Pessoal",
+    template: "%s | MyFin",
+  },
   description:
-    "Sistema web de controle financeiro pessoal para gestão de receitas, despesas fixas e variáveis.",
+    "Registre receitas e despesas, acompanhe seu saldo e visualize gráficos do seu financeiro pessoal.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen bg-slate-50 text-slate-900">
+      <body className="min-h-screen bg-slate-100 font-sans text-slate-900">
         {children}
       </body>
     </html>
