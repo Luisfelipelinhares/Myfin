@@ -1,0 +1,231 @@
+export const INCOME_CATEGORIES = [
+  "Salário",
+  "Freelance",
+  "Investimentos",
+  "Presentes",
+  "Outras receitas",
+];
+
+export const EXPENSE_CATEGORIES = [
+  "Moradia",
+  "Alimentação",
+  "Transporte",
+  "Saúde",
+  "Educação",
+  "Lazer",
+  "Assinaturas",
+  "Outras despesas",
+];
+
+const CHART_COLORS = [
+  "#059669",
+  "#0ea5e9",
+  "#8b5cf6",
+  "#f59e0b",
+  "#ef4444",
+  "#14b8a6",
+  "#6366f1",
+  "#ec4899",
+];
+
+export function currentMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function monthOptions(count = 12) {
+  const now = new Date();
+
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(
+      Date.UTC(now.getFullYear(), now.getMonth() - index, 1)
+    );
+    return date.toISOString().slice(0, 7);
+  });
+}
+
+export function formatMonth(month) {
+  if (!month) return "Todos os meses";
+
+  const [year, monthNumber] = month.split("-").map(Number);
+  if (!year || !monthNumber) return month;
+
+  const date = new Date(Date.UTC(year, monthNumber - 1, 1));
+  return new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+export function monthToRange(month) {
+  if (!month) return null;
+  if (!/^\d{4}-\d{2}$/.test(month)) return null;
+
+  const [year, monthNumber] = month.split("-").map(Number);
+  if (monthNumber < 1 || monthNumber > 12) return null;
+
+  const start = new Date(Date.UTC(year, monthNumber - 1, 1))
+    .toISOString()
+    .slice(0, 10);
+  const end = new Date(Date.UTC(year, monthNumber, 0))
+    .toISOString()
+    .slice(0, 10);
+
+  return { start, end };
+}
+
+export function formatCurrency(value) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(Number(value) || 0);
+}
+
+export function formatDate(value) {
+  if (!value) return "—";
+
+  const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  return new Intl.DateTimeFormat("pt-BR").format(date);
+}
+
+export function filterByMonth(transactions = [], month) {
+  if (!month) return transactions;
+
+  return transactions.filter(
+    (transaction) => String(transaction.date || "").slice(0, 7) === month
+  );
+}
+
+export function summarize(transactions = []) {
+  let income = 0;
+  let fixed = 0;
+  let variable = 0;
+
+  for (const transaction of transactions) {
+    const amount = Number(transaction.amount) || 0;
+
+    if (transaction.type === "income") {
+      income += amount;
+    } else if (transaction.expense_type === "fixed") {
+      fixed += amount;
+    } else {
+      variable += amount;
+    }
+  }
+
+  const expenses = fixed + variable;
+
+  return {
+    income,
+    fixed,
+    variable,
+    expenses,
+    balance: income - expenses,
+  };
+}
+
+export function monthlyChartData(transactions = []) {
+  const grouped = new Map();
+
+  for (const transaction of transactions) {
+    const key = String(transaction.date || "").slice(0, 7);
+    if (!key) continue;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, { month: key, income: 0, expenses: 0 });
+    }
+
+    const item = grouped.get(key);
+    const amount = Number(transaction.amount) || 0;
+
+    if (transaction.type === "income") {
+      item.income += amount;
+    } else {
+      item.expenses += amount;
+    }
+  }
+
+  return [...grouped.values()]
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .slice(-6)
+    .map((item) => ({
+      ...item,
+      label: formatMonth(item.month).replace(/^\w/, (letter) =>
+        letter.toUpperCase()
+      ),
+    }));
+}
+
+export function categoryChartData(transactions = []) {
+  const grouped = new Map();
+
+  for (const transaction of transactions) {
+    if (transaction.type !== "expense") continue;
+
+    const category = transaction.category || "Sem categoria";
+    grouped.set(
+      category,
+      (grouped.get(category) || 0) + (Number(transaction.amount) || 0)
+    );
+  }
+
+  return [...grouped.entries()]
+    .map(([name, value], index) => ({
+      name,
+      value,
+      color: CHART_COLORS[index % CHART_COLORS.length],
+    }))
+    .sort((a, b) => b.value - a.value);
+}
+
+export function validateTransaction(input = {}) {
+  const description = String(input.description || "").trim();
+  const category = String(input.category || "").trim();
+  const date = String(input.date || "").trim();
+  const type = input.type === "income" ? "income" : "expense";
+  const expenseType =
+    type === "expense"
+      ? input.expense_type === "fixed"
+        ? "fixed"
+        : "variable"
+      : null;
+  const amount = Number(String(input.amount || "").replace(",", "."));
+
+  if (!description) {
+    return { error: "Informe a descrição da movimentação." };
+  }
+
+  if (!category) {
+    return { error: "Escolha uma categoria." };
+  }
+
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return { error: "Informe uma data válida." };
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { error: "Informe um valor maior que zero." };
+  }
+
+  return {
+    value: {
+      description,
+      category,
+      date,
+      type,
+      expense_type: expenseType,
+      amount: Math.round(amount * 100) / 100,
+    },
+  };
+}
+
+export function transactionTypeLabel(transaction) {
+  if (transaction.type === "income") return "Receita";
+
+  return transaction.expense_type === "fixed"
+    ? "Despesa fixa"
+    : "Despesa variável";
+}
