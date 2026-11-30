@@ -30,17 +30,19 @@ O projeto está sendo desenvolvido como parte de uma atividade acadêmica, utili
 
 ## ✨ Funcionalidades
 
-- [ ] Cadastro e autenticação de usuários.
-- [ ] Dashboard com resumo financeiro.
-- [ ] Cadastro, edição e exclusão de receitas.
-- [ ] Cadastro, edição e exclusão de despesas.
-- [ ] Separação entre despesas fixas e variáveis.
-- [ ] Visualização do saldo disponível.
-- [ ] Gráficos dinâmicos de receitas e despesas.
-- [ ] Filtros de movimentações por mês.
-- [ ] Relatórios financeiros por categoria.
-- [ ] Página de perfil e configurações pessoais.
-- [ ] Proteção dos dados de cada usuário.
+- [x] Cadastro e autenticação de usuários.
+- [x] Dashboard com resumo financeiro.
+- [x] Cadastro, edição e exclusão de receitas.
+- [x] Cadastro, edição e exclusão de despesas.
+- [x] Separação entre despesas fixas e variáveis.
+- [x] Visualização do saldo disponível.
+- [x] Gráficos dinâmicos de receitas e despesas.
+- [x] Filtros de movimentações por mês.
+- [x] Relatórios financeiros por categoria.
+- [x] Página de perfil e configurações pessoais.
+- [x] Proteção dos dados de cada usuário (middleware + RLS).
+
+> A marcação acima refere-se ao código implementado. Para funcionar de ponta a ponta, ainda é preciso preencher `.env.local` e executar `supabase/schema.sql` no projeto do Supabase.
 
 ---
 
@@ -71,6 +73,11 @@ myfin/
 │   │   ├── dashboard/
 │   │   ├── movimentacoes/
 │   │   ├── relatorios/
+│   │   │   └── [mes]/
+│   │   ├── estudo/
+│   │   │   └── [receita]/
+│   │   ├── api/
+│   │   │   └── transactions/
 │   │   ├── minha-conta/
 │   │   ├── layout.js
 │   │   └── page.js
@@ -80,8 +87,14 @@ myfin/
 │   │   ├── transactions/
 │   │   └── layout/
 │   ├── lib/
-│   │   └── supabase/
+│   │   ├── supabase/
+│   │   ├── data.js
+│   │   └── finance.js
 │   └── actions/
+├── supabase/
+│   └── schema.sql
+├── docs/
+│   └── RECEITAS-13-21.md
 ├── .env.local
 ├── .env.example
 ├── .gitignore
@@ -118,16 +131,31 @@ npm install
 
 ### 4. Configure as variáveis de ambiente
 
-Crie um arquivo `.env.local` na raiz do projeto:
+No PowerShell, na raiz do projeto:
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=sua_url_supabase
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_publica
+```powershell
+Copy-Item .env.example .env.local
+notepad .env.local
 ```
 
-Preencha os valores com as credenciais do seu projeto Supabase.
+Preencha com os valores do seu projeto Supabase (Project Settings → API):
 
-### 5. Execute o projeto
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_publica_anon
+```
+
+> Use somente a chave **anon/public** no front-end. Nunca coloque a `service_role` no `.env.local`.
+
+### 5. Crie as tabelas e as políticas RLS
+
+1. Acesse o Supabase → **SQL Editor** → **New query**.
+2. Copie todo o conteúdo de `supabase/schema.sql`.
+3. Cole e clique em **Run**.
+
+O script cria `profiles`, `transactions`, o trigger de perfil e as políticas RLS para cada usuário ver/modificar apenas seus próprios dados.
+
+### 6. Execute o projeto
 
 ```bash
 npm run dev
@@ -140,6 +168,30 @@ http://localhost:3000
 ```
 
 ---
+
+## 🧪 Comandos úteis no PowerShell
+
+```powershell
+# instalar dependências
+npm install
+
+# iniciar em modo desenvolvimento
+npm run dev
+
+# verificar se o projeto compila
+npm run build
+
+# iniciar a versão de produção (após o build)
+npm run start
+```
+
+Acesse `http://localhost:3000`.
+
+## 📚 Receitas 13 a 21
+
+O mapa completo de cada assunto aplicado está em `docs/RECEITAS-13-21.md`.
+Resumo: páginas e componentes, layout/links, data fetching no servidor, `next/form`,
+Client Components com estado, API própria, Server Actions, rotas dinâmicas e SSG/ISR.
 
 ## 🔐 Segurança
 
