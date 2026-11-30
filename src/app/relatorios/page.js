@@ -1,16 +1,31 @@
+import { redirect } from "next/navigation";
+import { getPrivateData } from "@/lib/data";
+import { currentMonth } from "@/lib/finance";
 import Navbar from "@/components/layout/Navbar";
+import ReportsClient from "@/components/charts/ReportsClient";
 
-export default function RelatoriosPage() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Relatórios",
+};
+
+export default async function RelatoriosPage({ searchParams }) {
+  const { month = currentMonth() } = await searchParams;
+  const { user, profile, transactions } = await getPrivateData({ month: null });
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar activePath="/relatorios" />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold text-slate-900">Relatórios</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Os gráficos detalhados e relatórios financeiros serão adicionados na
-          Etapa 5.
-        </p>
-      </main>
+    <div className="min-h-screen bg-slate-100">
+      <Navbar
+        activePath="/relatorios"
+        userName={profile?.name}
+        userEmail={user.email}
+      />
+      <ReportsClient initialTransactions={transactions} month={month} />
     </div>
   );
 }
