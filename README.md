@@ -37,12 +37,13 @@ O projeto está sendo desenvolvido como parte de uma atividade acadêmica, utili
 - [x] Separação entre despesas fixas e variáveis.
 - [x] Visualização do saldo disponível.
 - [x] Gráficos dinâmicos de receitas e despesas.
-- [x] Filtros de movimentações por mês.
+- [x] Filtros de movimentações por mês e por categoria.
+- [x] Categorias personalizadas por usuário (nome, ícone e cor), com criação rápida no formulário e em Minha Conta.
 - [x] Relatórios financeiros por categoria.
 - [x] Página de perfil e configurações pessoais.
 - [x] Proteção dos dados de cada usuário (middleware + RLS).
 
-> A marcação acima refere-se ao código implementado. Para funcionar de ponta a ponta, ainda é preciso preencher `.env.local` e executar `supabase/schema.sql` no projeto do Supabase.
+> A marcação acima refere-se ao código implementado. Para funcionar de ponta a ponta, preencha `.env.local` e aplique as migrations de `supabase/migrations/`.
 
 ---
 
@@ -80,6 +81,7 @@ myfin/
 │   │   ├── layout.js
 │   │   └── page.js
 │   ├── components/
+│   │   ├── categories/
 │   │   ├── dashboard/
 │   │   ├── charts/
 │   │   ├── transactions/
@@ -89,11 +91,17 @@ myfin/
 │   │   ├── data.js
 │   │   └── finance.js
 │   └── actions/
+├── scripts/
+│   └── db-migrate.mjs
 ├── supabase/
-│   └── schema.sql
+│   └── migrations/
+│       ├── 20261207164300_initial_schema.sql
+│       └── 20261208162400_create_categories.sql
 ├── .env.local
 ├── .env.example
+├── .env.production.example
 ├── .gitignore
+├── PROMPTS.md
 └── package.json
 ```
 
@@ -143,13 +151,33 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_publica_anon
 
 > Use somente a chave **anon/public** no front-end. Nunca coloque a `service_role` no `.env.local`.
 
-### 5. Crie as tabelas e as políticas RLS
+### 5. Execute as migrations do banco (tabelas e políticas RLS)
 
-1. Acesse o Supabase → **SQL Editor** → **New query**.
-2. Copie todo o conteúdo de `supabase/schema.sql`.
-3. Cole e clique em **Run**.
+As migrations ficam em `supabase/migrations/` e criam `profiles`, `transactions`, `categories`, índices, trigger de perfil e políticas **RLS**.
 
-O script cria `profiles`, `transactions`, o trigger de perfil e as políticas RLS para cada usuário ver/modificar apenas seus próprios dados.
+Você pode aplicá-las no terminal usando os scripts do `package.json`:
+
+- **Projeto vinculado (`supabase link`):**
+  ```bash
+  npm run db:login
+  npm run db:link
+  npm run db:push
+  ```
+- **Ambiente específico (`.env.<ambiente>`, ex.: `.env.production` ou `.env.staging`):**
+  Crie o arquivo a partir do modelo e preencha `SUPABASE_DB_URL` com a connection string do banco (Project Settings → Database → Connection string → Session pooler, porta `5432`):
+  ```powershell
+  Copy-Item .env.production.example .env.production
+  notepad .env.production
+  ```
+  Depois execute:
+  ```bash
+  npm run db:push:dry -- --env production
+  npm run db:push -- --env production
+  ```
+- **Stack local (Docker / `supabase start`):**
+  ```bash
+  npm run db:push -- --env local
+  ```
 
 ### 6. Execute o projeto
 
@@ -179,6 +207,13 @@ npm run build
 
 # iniciar a versão de produção (após o build)
 npm run start
+
+# verificar status das migrations
+npm run db:status -- --env production
+
+# simular e aplicar migrations
+npm run db:push:dry -- --env production
+npm run db:push -- --env production
 ```
 
 Acesse `http://localhost:3000`.
