@@ -221,3 +221,29 @@ Registro dos principais prompts utilizados no desenvolvimento do projeto acadêm
 > Primeiro, coloque essas opções como scripts do package.json, e eu quero que você faça uma opção que dê para apontar essas migrações para qualquer ambiente. Após isso, rode as migrations
 
 **O que foi feito:** Conversão dos arquivos `.sql` em migrations versionadas em `supabase/migrations/`, criação do script multiambiente `scripts/db-migrate.mjs` (suportando projeto vinculado, stack local Docker, arquivos `.env.<ambiente>` via `--env` e `--db-url`), adição dos comandos `db:*` no `package.json`, ajuste para a versão estável do Supabase CLI (`2.22.6`) e execução das migrations no banco remoto.
+
+---
+
+## 7. Documentação (`README.md`) e modelo `.env.production.example`
+
+**Prompt:**
+> atualize o readme para o que for necessario.
+>
+> tudo bem, acha que deveria criar um .env.producticion.exemple? e adicionar ele no readme claro
+
+**O que foi feito:** Atualização do `README.md` com as novas funcionalidades, estrutura de pastas (`categories/`, `scripts/db-migrate.mjs`, `supabase/migrations/`, `PROMPTS.md`), instruções de execução das migrations no terminal e criação do arquivo `.env.production.example` (com exceção no `.gitignore` para permitir versionamento sem expor credenciais).
+
+---
+
+## 8. Limite mensal de gastos dinâmico e persistente (fixo)
+
+**Prompt:**
+> Implemente um sistema de limite/média fixa de gastos que seja dinâmico por mês, mas que persista automaticamente para os meses seguintes sempre que o usuário marcar esse valor como "fixo".
+>
+> Requisitos:
+> - Na configuração de orçamento/meta mensal, adicione uma opção (checkbox ou switch) chamada "Definir como valor fixo para os próximos meses".
+> - Comportamento dinâmico: Se o usuário alterar o valor em um mês específico sem marcar como fixo, a alteração deve valer apenas para aquele mês.
+> - Comportamento persistente: Se o usuário definir um valor e marcar como fixo, esse valor deve ser aplicado ao mês atual e herdado automaticamente por todos os meses futuros que ainda não possuam um valor customizado salvo.
+> - Caso o usuário altere o valor fixo no futuro (ex: em março), janeiro e fevereiro devem manter o histórico anterior, enquanto março em diante passam a adotar o novo valor.
+
+**O que foi feito:** Criação da tabela `monthly_budgets` com RLS via migration (`20261209170900_create_monthly_budgets.sql`) aplicada no Supabase, função `resolveBudgetForMonth` para herança de valores fixos preservando histórico anterior e sobrescritas pontuais, Server Actions (`saveMonthlyBudget` e `deleteMonthlyBudget`), inclusão de meses futuros no filtro e componente `MonthlyBudgetCard` integrado no Dashboard e em Minha Conta.
