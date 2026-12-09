@@ -24,6 +24,7 @@ import {
 } from "@/lib/finance";
 import PageHeader from "@/components/layout/PageHeader";
 import StatCard from "@/components/dashboard/StatCard";
+import MonthlyBudgetCard from "@/components/dashboard/MonthlyBudgetCard";
 import IncomeExpenseChart from "@/components/charts/IncomeExpenseChart";
 import CategoryChart from "@/components/charts/CategoryChart";
 import TransactionsTable from "@/components/transactions/TransactionsTable";
@@ -33,12 +34,14 @@ import { deleteTransaction } from "@/actions/transactions";
 export default function DashboardClient({
   initialTransactions = [],
   initialCategories = [],
+  initialBudgets = [],
   month,
   userName,
 }) {
   const router = useRouter();
   const [transactions, setTransactions] = useState(initialTransactions);
   const [userCategories, setUserCategories] = useState(initialCategories);
+  const [budgets, setBudgets] = useState(initialBudgets);
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -172,6 +175,13 @@ export default function DashboardClient({
             tone="rose"
           />
         </section>
+
+        <MonthlyBudgetCard
+          budgets={budgets}
+          month={month}
+          totalExpenses={totals.expenses}
+          onBudgetsChange={setBudgets}
+        />
 
         <section className="mt-6 grid gap-5 xl:grid-cols-2">
           <article className="card p-5 sm:p-6">

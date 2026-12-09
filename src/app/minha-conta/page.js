@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { CalendarDays, Mail, ShieldCheck, Tags, UserRound } from "lucide-react";
 import { getPrivateData } from "@/lib/data";
+import { currentMonth, filterByMonth, summarize } from "@/lib/finance";
 import Navbar from "@/components/layout/Navbar";
 import ProfileForm from "@/components/layout/ProfileForm";
 import PageHeader from "@/components/layout/PageHeader";
 import CategoryManager from "@/components/categories/CategoryManager";
+import MonthlyBudgetCard from "@/components/dashboard/MonthlyBudgetCard";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +15,15 @@ export const metadata = {
 };
 
 export default async function MinhaContaPage() {
-  const { user, profile, categories } = await getPrivateData({ month: null });
+  const month = currentMonth();
+  const { user, profile, transactions, categories, budgets } =
+    await getPrivateData({ month: null });
 
   if (!user) {
     redirect("/login");
   }
+
+  const monthTotals = summarize(filterByMonth(transactions, month));
 
   const createdAt = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString("pt-BR")
@@ -89,6 +95,12 @@ export default async function MinhaContaPage() {
             </dl>
           </section>
         </div>
+
+        <MonthlyBudgetCard
+          budgets={budgets}
+          month={month}
+          totalExpenses={monthTotals.expenses}
+        />
 
         <section className="card mt-6 p-6">
           <div className="mb-5 flex items-center gap-3">

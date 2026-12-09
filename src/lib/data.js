@@ -14,22 +14,28 @@ export async function getPrivateData({ month } = {}) {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return { user: null, profile: null, transactions: [], categories: [] };
+    return { user: null, profile: null, transactions: [], categories: [], budgets: [] };
   }
 
-  const [profileResult, transactionsResult, categoriesResult] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, name, created_at")
-      .eq("id", user.id)
-      .maybeSingle(),
-    buildTransactionsQuery(supabase, user.id, month),
-    supabase
-      .from("categories")
-      .select("id, name, type, icon, color, created_at")
-      .eq("user_id", user.id)
-      .order("name", { ascending: true }),
-  ]);
+  const [profileResult, transactionsResult, categoriesResult, budgetsResult] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, name, created_at")
+        .eq("id", user.id)
+        .maybeSingle(),
+      buildTransactionsQuery(supabase, user.id, month),
+      supabase
+        .from("categories")
+        .select("id, name, type, icon, color, created_at")
+        .eq("user_id", user.id)
+        .order("name", { ascending: true }),
+      supabase
+        .from("monthly_budgets")
+        .select("id, month, amount, is_fixed, updated_at")
+        .eq("user_id", user.id)
+        .order("month", { ascending: true }),
+    ]);
 
   if (profileResult.error) {
     throw new Error(`Erro ao carregar perfil: ${profileResult.error.message}`);
@@ -41,14 +47,16 @@ export async function getPrivateData({ month } = {}) {
     );
   }
 
-  // Se a tabela categories ainda não tiver sido criada no banco, retorna lista vazia sem quebrar o app
+  // Se as tabelas opcionais ainda não existirem no banco, retorna lista vazia sem quebrar o app
   const categories = categoriesResult.error ? [] : categoriesResult.data || [];
+  const budgets = budgetsResult.error ? [] : budgetsResult.data || [];
 
   return {
     user,
     profile: profileResult.data,
     transactions: transactionsResult.data || [],
     categories,
+    budgets,
   };
 }
 

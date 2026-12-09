@@ -57,12 +57,14 @@ export function currentMonth() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export function monthOptions(count = 12) {
+export function monthOptions(count = 12, futureCount = 3) {
   const now = new Date();
+  const total = count + futureCount;
 
-  return Array.from({ length: count }, (_, index) => {
+  return Array.from({ length: total }, (_, index) => {
+    const offset = futureCount - index;
     const date = new Date(
-      Date.UTC(now.getFullYear(), now.getMonth() - index, 1)
+      Date.UTC(now.getFullYear(), now.getMonth() + offset, 1)
     );
     return date.toISOString().slice(0, 7);
   });
@@ -210,6 +212,41 @@ export function categoryChartData(transactions = [], userCategories = []) {
         CATEGORY_COLORS[index % CATEGORY_COLORS.length],
     }))
     .sort((a, b) => b.value - a.value);
+}
+
+export function resolveBudgetForMonth(budgets = [], targetMonth) {
+  if (!targetMonth || !Array.isArray(budgets) || budgets.length === 0) {
+    return null;
+  }
+
+  // 1. Se existe um registro exato para o mês (seja fixo ou customizado apenas para esse mês)
+  const exact = budgets.find((item) => item.month === targetMonth);
+  if (exact) {
+    return {
+      id: exact.id,
+      amount: Number(exact.amount) || 0,
+      isFixed: Boolean(exact.is_fixed),
+      sourceMonth: exact.month,
+      isInherited: false,
+    };
+  }
+
+  // 2. Caso contrário, herda o valor fixo mais recente definido em um mês anterior
+  const inherited = [...budgets]
+    .filter((item) => item.is_fixed && item.month <= targetMonth)
+    .sort((a, b) => b.month.localeCompare(a.month))[0];
+
+  if (!inherited) {
+    return null;
+  }
+
+  return {
+    id: inherited.id,
+    amount: Number(inherited.amount) || 0,
+    isFixed: true,
+    sourceMonth: inherited.month,
+    isInherited: true,
+  };
 }
 
 export function validateTransaction(input = {}) {
