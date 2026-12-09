@@ -12,7 +12,9 @@ export const metadata = {
 
 export default async function MovimentacoesPage({ searchParams }) {
   const { month = currentMonth() } = await searchParams;
-  const { user, profile, transactions } = await getPrivateData({ month: null });
+  const { user, profile, transactions, categories } = await getPrivateData({
+    month: null,
+  });
 
   if (!user) {
     redirect("/login");
@@ -25,7 +27,11 @@ export default async function MovimentacoesPage({ searchParams }) {
         userName={profile?.name}
         userEmail={user.email}
       />
-      <TransactionsManager initialTransactions={transactions} month={month} />
+      <TransactionsManager
+        initialTransactions={transactions}
+        initialCategories={categories}
+        month={month}
+      />
     </div>
   );
 }

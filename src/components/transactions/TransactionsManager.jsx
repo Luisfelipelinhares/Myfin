@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Form from "next/form";
 import { Plus, RefreshCw, Search } from "lucide-react";
 import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
   filterByMonth,
   formatCurrency,
   formatMonth,
@@ -16,14 +18,33 @@ import TransactionForm from "@/components/transactions/TransactionForm";
 import TransactionsTable from "@/components/transactions/TransactionsTable";
 import { deleteTransaction } from "@/actions/transactions";
 
-export default function TransactionsManager({ initialTransactions = [], month }) {
+export default function TransactionsManager({
+  initialTransactions = [],
+  initialCategories = [],
+  month,
+}) {
   const router = useRouter();
   const [transactions, setTransactions] = useState(initialTransactions);
+  const [categories, setCategories] = useState(initialCategories);
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [message, setMessage] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+
+  const allCategoryOptions = useMemo(
+    () =>
+      [
+        ...new Set([
+          ...categories.map((cat) => cat.name),
+          ...EXPENSE_CATEGORIES,
+          ...INCOME_CATEGORIES,
+          "Sem categoria",
+        ]),
+      ].sort((a, b) => a.localeCompare(b)),
+    [categories]
+  );
 
   const monthTransactions = useMemo(
     () => filterByMonth(transactions, month),
@@ -33,14 +54,16 @@ export default function TransactionsManager({ initialTransactions = [], month })
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    if (!term) return monthTransactions;
-
-    return monthTransactions.filter((transaction) =>
-      `${transaction.description} ${transaction.category}`
+    return monthTransactions.filter((transaction) => {
+      if (categoryFilter && transaction.category !== categoryFilter) {
+        return false;
+      }
+      if (!term) return true;
+      return `${transaction.description} ${transaction.category}`
         .toLowerCase()
-        .includes(term)
-    );
-  }, [monthTransactions, search]);
+        .includes(term);
+    });
+  }, [monthTransactions, categoryFilter, search]);
 
   const totals = useMemo(() => summarize(monthTransactions), [monthTransactions]);
 
@@ -148,6 +171,19 @@ export default function TransactionsManager({ initialTransactions = [], month })
           </Form>
 
           <div className="flex flex-col gap-2 sm:flex-row">
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              aria-label="Filtrar por categoria"
+              className="input sm:w-48"
+            >
+              <option value="">Todas as categorias</option>
+              {allCategoryOptions.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -155,7 +191,7 @@ export default function TransactionsManager({ initialTransactions = [], month })
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Buscar descrição ou categoria"
-                className="input pl-9 sm:w-72"
+                className="input pl-9 sm:w-64"
               />
             </div>
             <button
@@ -195,6 +231,8 @@ export default function TransactionsManager({ initialTransactions = [], month })
             <TransactionForm
               key={editing?.id || "new"}
               initialData={editing}
+              userCategories={categories}
+              onCategoriesChange={setCategories}
               onSaved={handleSaved}
               onCancel={closeForm}
             />

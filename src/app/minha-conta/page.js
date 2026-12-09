@@ -1,9 +1,10 @@
 import { redirect } from "next/navigation";
-import { CalendarDays, Mail, ShieldCheck, UserRound } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { CalendarDays, Mail, ShieldCheck, Tags, UserRound } from "lucide-react";
+import { getPrivateData } from "@/lib/data";
 import Navbar from "@/components/layout/Navbar";
 import ProfileForm from "@/components/layout/ProfileForm";
 import PageHeader from "@/components/layout/PageHeader";
+import CategoryManager from "@/components/categories/CategoryManager";
 
 export const dynamic = "force-dynamic";
 
@@ -12,20 +13,11 @@ export const metadata = {
 };
 
 export default async function MinhaContaPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, profile, categories } = await getPrivateData({ month: null });
 
   if (!user) {
     redirect("/login");
   }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("name, created_at")
-    .eq("id", user.id)
-    .maybeSingle();
 
   const createdAt = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString("pt-BR")
@@ -97,6 +89,24 @@ export default async function MinhaContaPage() {
             </dl>
           </section>
         </div>
+
+        <section className="card mt-6 p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <Tags className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Categorias personalizadas
+              </h2>
+              <p className="text-xs text-slate-500">
+                Cadastre, edite ou exclua suas próprias categorias de receitas e
+                despesas.
+              </p>
+            </div>
+          </div>
+          <CategoryManager initialCategories={categories} />
+        </section>
       </main>
     </div>
   );

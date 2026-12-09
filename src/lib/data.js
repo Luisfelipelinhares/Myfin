@@ -14,16 +14,21 @@ export async function getPrivateData({ month } = {}) {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return { user: null, profile: null, transactions: [] };
+    return { user: null, profile: null, transactions: [], categories: [] };
   }
 
-  const [profileResult, transactionsResult] = await Promise.all([
+  const [profileResult, transactionsResult, categoriesResult] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, name, created_at")
       .eq("id", user.id)
       .maybeSingle(),
     buildTransactionsQuery(supabase, user.id, month),
+    supabase
+      .from("categories")
+      .select("id, name, type, icon, color, created_at")
+      .eq("user_id", user.id)
+      .order("name", { ascending: true }),
   ]);
 
   if (profileResult.error) {
@@ -36,10 +41,14 @@ export async function getPrivateData({ month } = {}) {
     );
   }
 
+  // Se a tabela categories ainda não tiver sido criada no banco, retorna lista vazia sem quebrar o app
+  const categories = categoriesResult.error ? [] : categoriesResult.data || [];
+
   return {
     user,
     profile: profileResult.data,
     transactions: transactionsResult.data || [],
+    categories,
   };
 }
 

@@ -12,7 +12,9 @@ export const metadata = {
 
 export default async function DashboardPage({ searchParams }) {
   const { month = currentMonth() } = await searchParams;
-  const { user, profile, transactions } = await getPrivateData({ month: null });
+  const { user, profile, transactions, categories } = await getPrivateData({
+    month: null,
+  });
 
   if (!user) {
     redirect("/login");
@@ -27,6 +29,7 @@ export default async function DashboardPage({ searchParams }) {
       />
       <DashboardClient
         initialTransactions={transactions}
+        initialCategories={categories}
         month={month}
         userName={profile?.name || user.email}
       />

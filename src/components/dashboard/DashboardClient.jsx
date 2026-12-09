@@ -32,11 +32,13 @@ import { deleteTransaction } from "@/actions/transactions";
 
 export default function DashboardClient({
   initialTransactions = [],
+  initialCategories = [],
   month,
   userName,
 }) {
   const router = useRouter();
   const [transactions, setTransactions] = useState(initialTransactions);
+  const [userCategories, setUserCategories] = useState(initialCategories);
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -50,8 +52,8 @@ export default function DashboardClient({
   );
   const chartData = useMemo(() => monthlyChartData(transactions), [transactions]);
   const categories = useMemo(
-    () => categoryChartData(visibleTransactions),
-    [visibleTransactions]
+    () => categoryChartData(visibleTransactions, userCategories),
+    [visibleTransactions, userCategories]
   );
   const firstName = (userName || "usuário").split(" ")[0];
 
@@ -131,7 +133,12 @@ export default function DashboardClient({
                 Fechar
               </button>
             </div>
-            <TransactionForm onSaved={handleSaved} onCancel={() => setShowForm(false)} />
+            <TransactionForm
+              userCategories={userCategories}
+              onCategoriesChange={setUserCategories}
+              onSaved={handleSaved}
+              onCancel={() => setShowForm(false)}
+            />
           </section>
         )}
 

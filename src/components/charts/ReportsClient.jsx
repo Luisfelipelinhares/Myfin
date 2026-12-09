@@ -18,14 +18,21 @@ import StatCard from "@/components/dashboard/StatCard";
 import IncomeExpenseChart from "@/components/charts/IncomeExpenseChart";
 import CategoryChart from "@/components/charts/CategoryChart";
 
-export default function ReportsClient({ initialTransactions = [], month }) {
+export default function ReportsClient({
+  initialTransactions = [],
+  initialCategories = [],
+  month,
+}) {
   const visible = useMemo(
     () => filterByMonth(initialTransactions, month),
     [initialTransactions, month]
   );
   const totals = useMemo(() => summarize(visible), [visible]);
   const chartData = useMemo(() => monthlyChartData(initialTransactions), [initialTransactions]);
-  const categories = useMemo(() => categoryChartData(visible), [visible]);
+  const categories = useMemo(
+    () => categoryChartData(visible, initialCategories),
+    [visible, initialCategories]
+  );
   const maxCategory = categories[0]?.value || 1;
 
   return (

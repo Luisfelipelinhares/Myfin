@@ -17,7 +17,7 @@ export const EXPENSE_CATEGORIES = [
   "Outras despesas",
 ];
 
-const CHART_COLORS = [
+export const CATEGORY_COLORS = [
   "#059669",
   "#0ea5e9",
   "#8b5cf6",
@@ -27,6 +27,30 @@ const CHART_COLORS = [
   "#6366f1",
   "#ec4899",
 ];
+
+export const CATEGORY_ICONS = [
+  "Tag",
+  "Home",
+  "Utensils",
+  "Car",
+  "HeartPulse",
+  "GraduationCap",
+  "Gamepad2",
+  "CreditCard",
+  "Briefcase",
+  "ShoppingBag",
+  "Zap",
+  "PiggyBank",
+];
+
+export function mergeCategories(userCategories = [], type, currentValue = "") {
+  const defaults = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const customNames = userCategories
+    .filter((cat) => !type || cat.type === type)
+    .map((cat) => cat.name);
+
+  return [...new Set([...customNames, ...defaults, currentValue].filter(Boolean))];
+}
 
 export function currentMonth() {
   const now = new Date();
@@ -159,8 +183,13 @@ export function monthlyChartData(transactions = []) {
     }));
 }
 
-export function categoryChartData(transactions = []) {
+export function categoryChartData(transactions = [], userCategories = []) {
   const grouped = new Map();
+  const colorByName = new Map(
+    userCategories
+      .filter((cat) => cat.type === "expense" && cat.color)
+      .map((cat) => [cat.name.toLowerCase(), cat.color])
+  );
 
   for (const transaction of transactions) {
     if (transaction.type !== "expense") continue;
@@ -176,7 +205,9 @@ export function categoryChartData(transactions = []) {
     .map(([name, value], index) => ({
       name,
       value,
-      color: CHART_COLORS[index % CHART_COLORS.length],
+      color:
+        colorByName.get(name.toLowerCase()) ||
+        CATEGORY_COLORS[index % CATEGORY_COLORS.length],
     }))
     .sort((a, b) => b.value - a.value);
 }
