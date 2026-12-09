@@ -55,6 +55,12 @@ export default function MonthlyBudgetCard({
   const nearLimit = limit > 0 && !exceeded && rawPercent >= 80;
   const difference = limit - totalExpenses;
 
+  const progressToneClass = exceeded
+    ? "progress-rose"
+    : nearLimit
+    ? "progress-amber"
+    : "progress-emerald";
+
   async function handleSubmit(event) {
     event.preventDefault();
     setPending(true);
@@ -108,14 +114,14 @@ export default function MonthlyBudgetCard({
   return (
     <section className="card mt-6 p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${
               exceeded
-                ? "bg-rose-50 text-rose-700"
+                ? "bg-rose-50 text-rose-700 ring-rose-200/80"
                 : nearLimit
-                ? "bg-amber-50 text-amber-700"
-                : "bg-emerald-50 text-emerald-700"
+                ? "bg-amber-50 text-amber-700 ring-amber-200/80"
+                : "bg-emerald-50 text-emerald-700 ring-emerald-200/80"
             }`}
           >
             <Gauge className="h-5 w-5" />
@@ -127,13 +133,13 @@ export default function MonthlyBudgetCard({
               </h2>
               {resolved && (
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  className={
                     resolved.isInherited
-                      ? "bg-sky-50 text-sky-700"
+                      ? "badge-info"
                       : resolved.isFixed
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-slate-100 text-slate-700"
-                  }`}
+                      ? "badge-income"
+                      : "badge-neutral"
+                  }
                 >
                   {resolved.isInherited
                     ? `Herdado de ${formatMonth(resolved.sourceMonth)}`
@@ -143,9 +149,9 @@ export default function MonthlyBudgetCard({
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500">
               {resolved
-                ? `Limite para ${formatMonth(month)}: ${formatCurrency(limit)}`
+                ? `Teto planejado para ${formatMonth(month)}: ${formatCurrency(limit)}`
                 : `Defina um teto de gastos para ${formatMonth(month)} ou torne-o fixo para os próximos meses.`}
             </p>
           </div>
@@ -175,17 +181,23 @@ export default function MonthlyBudgetCard({
       </div>
 
       {resolved && limit > 0 && (
-        <div className="mt-4 space-y-2">
+        <div className="mt-5 space-y-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="text-slate-600">
-              Gastos do mês:{" "}
-              <strong className="text-slate-900">
+              Utilizado:{" "}
+              <strong className="font-bold tabular-nums text-slate-900">
                 {formatCurrency(totalExpenses)}
               </strong>{" "}
-              de {formatCurrency(limit)} ({rawPercent.toFixed(0)}%)
+              de{" "}
+              <span className="font-medium tabular-nums text-slate-700">
+                {formatCurrency(limit)}
+              </span>{" "}
+              <span className="text-xs font-semibold text-slate-500">
+                ({rawPercent.toFixed(0)}%)
+              </span>
             </span>
             <span
-              className={`inline-flex items-center gap-1 font-medium ${
+              className={`inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums ${
                 exceeded
                   ? "text-rose-700"
                   : nearLimit
@@ -201,36 +213,26 @@ export default function MonthlyBudgetCard({
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4" />
-                  Restam {formatCurrency(difference)}
+                  Disponível: {formatCurrency(difference)}
                 </>
               )}
             </span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                exceeded
-                  ? "bg-rose-600"
-                  : nearLimit
-                  ? "bg-amber-500"
-                  : "bg-emerald-600"
-              }`}
-              style={{ width: `${percent}%` }}
-            />
-          </div>
+          <progress
+            className={`progress-bar ${progressToneClass}`}
+            value={percent}
+            max={100}
+            aria-label="Percentual utilizado do limite mensal"
+          />
         </div>
       )}
 
-      {feedback && (
-        <p className="mt-4 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          {feedback}
-        </p>
-      )}
+      {feedback && <p className="alert-success mt-4">{feedback}</p>}
 
       {editing && (
         <form
           onSubmit={handleSubmit}
-          className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+          className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50/80 p-4"
         >
           <div>
             <label className="label" htmlFor="budget-amount">
@@ -257,7 +259,7 @@ export default function MonthlyBudgetCard({
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
             />
             <span>
-              <strong className="font-medium text-slate-900">
+              <strong className="font-semibold text-slate-900">
                 Definir como valor fixo para os próximos meses
               </strong>
               <span className="mt-0.5 block text-xs text-slate-500">
@@ -268,11 +270,7 @@ export default function MonthlyBudgetCard({
             </span>
           </label>
 
-          {error && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
-            </p>
-          )}
+          {error && <p className="alert-error">{error}</p>}
 
           <div className="flex flex-wrap items-center gap-2">
             <button type="submit" disabled={pending} className="btn-primary">
@@ -289,7 +287,7 @@ export default function MonthlyBudgetCard({
                 type="button"
                 disabled={pending}
                 onClick={handleRemoveOverride}
-                className="btn-secondary text-rose-700 hover:bg-rose-50"
+                className="btn-danger"
               >
                 <RotateCcw className="h-4 w-4" />
                 Remover regra deste mês

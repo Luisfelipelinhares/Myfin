@@ -21,9 +21,15 @@ export default function TransactionsTable({
 }) {
   if (!transactions.length) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-slate-50 px-4 py-12 text-center">
-        <ReceiptText className="h-6 w-6 text-slate-400" />
-        <p className="text-sm text-slate-500">{emptyMessage}</p>
+      <div className="empty-state m-3">
+        <div className="empty-state-icon">
+          <ReceiptText className="h-5 w-5" />
+        </div>
+        <p className="text-sm font-semibold text-slate-700">{emptyMessage}</p>
+        <p className="max-w-sm text-xs text-slate-500">
+          Use o botão &ldquo;Nova movimentação&rdquo; para registrar receitas,
+          despesas fixas ou variáveis neste período.
+        </p>
       </div>
     );
   }
@@ -31,37 +37,34 @@ export default function TransactionsTable({
   const showActions = Boolean(onEdit || onDelete);
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[620px] text-left text-sm">
+    <div className="data-table-wrapper">
+      <table className="data-table">
         <thead>
-          <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-            <th className="px-3 py-3 font-semibold">Descrição</th>
-            <th className="px-3 py-3 font-semibold">Tipo</th>
-            <th className="px-3 py-3 font-semibold">Categoria</th>
-            <th className="px-3 py-3 font-semibold">Data</th>
-            <th className="px-3 py-3 text-right font-semibold">Valor</th>
-            {showActions && (
-              <th className="px-3 py-3 text-right font-semibold">Ações</th>
-            )}
+          <tr className="data-table-head">
+            <th className="data-table-th">Descrição</th>
+            <th className="data-table-th">Tipo</th>
+            <th className="data-table-th">Categoria</th>
+            <th className="data-table-th">Data</th>
+            <th className="data-table-th text-right">Valor</th>
+            {showActions && <th className="data-table-th text-right">Ações</th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {transactions.map((transaction) => {
             const isIncome = transaction.type === "income";
+            const badgeClass = isIncome
+              ? "badge-income"
+              : transaction.expense_type === "fixed"
+              ? "badge-expense-fixed"
+              : "badge-expense-variable";
 
             return (
-              <tr key={transaction.id} className="transition hover:bg-slate-50">
-                <td className="px-3 py-3 font-medium text-slate-900">
+              <tr key={transaction.id} className="data-table-row">
+                <td className="data-table-td font-semibold text-slate-900">
                   {transaction.description}
                 </td>
-                <td className="px-3 py-3">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                      isIncome
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-rose-50 text-rose-700"
-                    }`}
-                  >
+                <td className="data-table-td">
+                  <span className={badgeClass}>
                     {isIncome ? (
                       <ArrowUpRight className="h-3 w-3" />
                     ) : (
@@ -70,28 +73,31 @@ export default function TransactionsTable({
                     {transactionTypeLabel(transaction)}
                   </span>
                 </td>
-                <td className="px-3 py-3 text-slate-600">
-                  {transaction.category}
+                <td className="data-table-td">
+                  <span className="badge-neutral font-medium">
+                    {transaction.category}
+                  </span>
                 </td>
-                <td className="px-3 py-3 text-slate-600">
+                <td className="data-table-td tabular-nums text-slate-600">
                   {formatDate(transaction.date)}
                 </td>
                 <td
-                  className={`px-3 py-3 text-right font-semibold tabular-nums ${
+                  className={`data-table-td text-right font-bold tabular-nums ${
                     isIncome ? "text-emerald-700" : "text-rose-700"
                   }`}
                 >
                   {isIncome ? "+" : "−"} {formatCurrency(transaction.amount)}
                 </td>
                 {showActions && (
-                  <td className="px-3 py-3">
+                  <td className="data-table-td">
                     <div className="flex justify-end gap-1">
                       {onEdit && (
                         <button
                           type="button"
                           onClick={() => onEdit(transaction)}
                           aria-label={`Editar ${transaction.description}`}
-                          className="rounded-lg p-2 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700"
+                          title="Editar"
+                          className="icon-btn-edit"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -101,7 +107,8 @@ export default function TransactionsTable({
                           type="button"
                           onClick={() => onDelete(transaction)}
                           aria-label={`Excluir ${transaction.description}`}
-                          className="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-700"
+                          title="Excluir"
+                          className="icon-btn-danger"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

@@ -116,11 +116,7 @@ export default function DashboardClient({
           </Form>
         </div>
 
-        {message && (
-          <p className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            {message}
-          </p>
-        )}
+        {message && <p className="alert-success mb-5">{message}</p>}
 
         {showForm && (
           <section className="card mb-6 p-5 sm:p-6">
@@ -145,13 +141,14 @@ export default function DashboardClient({
           </section>
         )}
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="stat-grid">
           <StatCard
             label="Saldo atual"
             value={formatCurrency(totals.balance)}
             hint="Receitas − despesas"
             icon={CircleDollarSign}
             tone={totals.balance >= 0 ? "emerald" : "rose"}
+            featured
           />
           <StatCard
             label="Receitas"

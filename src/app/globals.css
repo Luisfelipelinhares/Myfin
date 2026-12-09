@@ -11,7 +11,7 @@ html {
 }
 
 body {
-  @apply bg-slate-100 text-slate-900 antialiased;
+  @apply bg-slate-50 text-slate-900 antialiased;
 }
 
 ::selection {
@@ -19,29 +19,294 @@ body {
 }
 
 @layer components {
-  .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+
+  /* Superfícies e cards */
+  .app-shell {
+    @apply min-h-screen bg-slate-50;
   }
 
+  .card {
+    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-shadow;
+  }
+
+  /* Formulários */
   .input {
-    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100;
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:bg-slate-100;
   }
 
   .label {
     @apply mb-1.5 block text-sm font-medium text-slate-700;
   }
 
+  /* Botões padronizados */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-100 disabled:cursor-not-allowed disabled:opacity-60;
   }
+
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500;
+  }
+
+  .icon-btn-edit {
+    @apply inline-flex items-center justify-center rounded-xl p-2 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500;
+  }
+
+  .icon-btn-danger {
+    @apply inline-flex items-center justify-center rounded-xl p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500;
+  }
+
+  /* Alertas e feedbacks semânticos */
+  .alert-success {
+    @apply flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-sm font-medium text-emerald-900;
+  }
+
+  .alert-error {
+    @apply flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm font-medium text-rose-800;
+  }
+
+  .alert-warning {
+    @apply flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm font-medium text-amber-900;
+  }
+
+  /* Badges semânticos */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+
+  .badge-income {
+    @apply badge border border-emerald-200/80 bg-emerald-50 text-emerald-700;
+  }
+
+  .badge-expense-fixed {
+    @apply badge border border-amber-200/80 bg-amber-50 text-amber-800;
+  }
+
+  .badge-expense-variable {
+    @apply badge border border-rose-200/80 bg-rose-50 text-rose-700;
+  }
+
+  .badge-info {
+    @apply badge border border-sky-200/80 bg-sky-50 text-sky-700;
+  }
+
+  .badge-neutral {
+    @apply badge border border-slate-200 bg-slate-100 text-slate-700;
+  }
+
+  /* Grid e cards de indicadores principais */
+  .stat-grid {
+    @apply grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4;
+  }
+
+  .stat-card {
+    @apply card relative flex h-full flex-col justify-between overflow-hidden p-4 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-5;
+  }
+
+  .stat-card-featured {
+    @apply ring-1 ring-emerald-500/20;
+  }
+
+  .stat-card-accent {
+    @apply absolute inset-x-0 top-0 h-1;
+  }
+
+  .stat-card-body {
+    @apply flex items-start justify-between gap-3;
+  }
+
+  .stat-card-content {
+    @apply min-w-0 flex-1;
+  }
+
+  .stat-card-label {
+    @apply truncate text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  .stat-card-value {
+    @apply mt-2 truncate text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl;
+  }
+
+  .stat-card-hint {
+    @apply mt-1.5 truncate text-xs font-medium text-slate-500;
+  }
+
+  .stat-card-icon {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
+  }
+
+  /* Tabelas de dados */
+  .data-table-wrapper {
+    @apply overflow-x-auto;
+  }
+
+  .data-table {
+    @apply w-full min-w-[640px] text-left text-sm;
+  }
+
+  .data-table-head {
+    @apply border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  .data-table-th {
+    @apply px-4 py-3.5 font-semibold;
+  }
+
+  .data-table-row {
+    @apply transition-colors hover:bg-slate-50/90;
+  }
+
+  .data-table-td {
+    @apply px-4 py-3.5 align-middle;
+  }
+
+  /* Modais */
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm;
+  }
+
+  .modal-panel {
+    @apply max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl;
+  }
+
+  /* Estados vazios e skeletons */
+  .empty-state {
+    @apply flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-12 text-center;
+  }
+
+  .empty-state-icon {
+    @apply flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200/80;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-2xl bg-slate-200/80;
+  }
+
+  /* Tooltip customizado dos gráficos Recharts */
+  .chart-tooltip {
+    @apply rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs shadow-lg;
+  }
+
+  /* Botões de seleção de cor no gerenciador de categorias */
+  .color-swatch-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-white shadow-sm ring-1 ring-slate-900/15 transition hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600;
+  }
+
+
+  .color-swatch-btn-selected {
+    @apply scale-110 border-white ring-2 ring-slate-900;
+  }
+
+
+  /* Barra de progresso nativa sem style inline */
+  .progress-bar {
+    @apply block h-2.5 w-full overflow-hidden rounded-full bg-slate-100 appearance-none;
+  }
+}
+
+/* Paleta explícita de cores das categorias (fora de @layer para nunca ser removida pelo purge) */
+.swatch-emerald { background-color: #059669; }
+.swatch-sky { background-color: #0ea5e9; }
+.swatch-violet { background-color: #8b5cf6; }
+.swatch-amber { background-color: #f59e0b; }
+.swatch-red { background-color: #ef4444; }
+.swatch-teal { background-color: #14b8a6; }
+.swatch-indigo { background-color: #6366f1; }
+.swatch-pink { background-color: #ec4899; }
+.swatch-rose { background-color: #e11d48; }
+
+.progress-bar::-webkit-progress-bar {
+  background-color: #f1f5f9;
+  border-radius: 9999px;
+}
+
+.progress-bar::-webkit-progress-value {
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.progress-bar::-moz-progress-bar {
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.progress-emerald::-webkit-progress-value {
+  background-color: #059669;
+}
+
+.progress-emerald::-moz-progress-bar {
+  background-color: #059669;
+}
+
+.progress-sky::-webkit-progress-value {
+  background-color: #0ea5e9;
+}
+
+.progress-sky::-moz-progress-bar {
+  background-color: #0ea5e9;
+}
+
+.progress-violet::-webkit-progress-value {
+  background-color: #8b5cf6;
+}
+
+.progress-violet::-moz-progress-bar {
+  background-color: #8b5cf6;
+}
+
+.progress-amber::-webkit-progress-value {
+  background-color: #f59e0b;
+}
+
+.progress-amber::-moz-progress-bar {
+  background-color: #f59e0b;
+}
+
+.progress-red::-webkit-progress-value {
+  background-color: #ef4444;
+}
+
+.progress-red::-moz-progress-bar {
+  background-color: #ef4444;
+}
+
+.progress-teal::-webkit-progress-value {
+  background-color: #14b8a6;
+}
+
+.progress-teal::-moz-progress-bar {
+  background-color: #14b8a6;
+}
+
+.progress-indigo::-webkit-progress-value {
+  background-color: #6366f1;
+}
+
+.progress-indigo::-moz-progress-bar {
+  background-color: #6366f1;
+}
+
+.progress-pink::-webkit-progress-value {
+  background-color: #ec4899;
+}
+
+.progress-pink::-moz-progress-bar {
+  background-color: #ec4899;
+}
+
+.progress-rose::-webkit-progress-value {
+  background-color: #e11d48;
+}
+
+.progress-rose::-moz-progress-bar {
+  background-color: #e11d48;
 }
 
 /* Barra de rolagem discreta para painéis com tabela. */

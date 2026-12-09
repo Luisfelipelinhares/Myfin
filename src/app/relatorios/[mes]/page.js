@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, LockKeyhole } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CircleDollarSign,
+  ReceiptText,
+  TrendingUp,
+} from "lucide-react";
 import { getPrivateData } from "@/lib/data";
 import {
   categoryChartData,
@@ -31,7 +37,8 @@ export default async function RelatorioMesPage({ params }) {
     notFound();
   }
 
-  const { user, profile, transactions } = await getPrivateData({ month: null });
+  const { user, profile, transactions, categories: userCategories } =
+    await getPrivateData({ month: null });
 
   if (!user) {
     redirect("/login");
@@ -39,38 +46,60 @@ export default async function RelatorioMesPage({ params }) {
 
   const visible = filterByMonth(transactions, mes);
   const totals = summarize(visible);
-  const categories = categoryChartData(visible);
+  const categories = categoryChartData(visible, userCategories);
   const chartData = monthlyChartData(transactions);
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="app-shell">
       <Navbar
         activePath="/relatorios"
         userName={profile?.name}
         userEmail={user.email}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:pl-64">
-        <Link
-          href="/relatorios"
-          className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-emerald-700"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar para relatórios
-        </Link>
+      <div className="lg:pl-64">
+        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <Link
+            href="/relatorios"
+            className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-emerald-700"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar para relatórios
+          </Link>
 
-        <PageHeader
-          eyebrow="Relatório mensal"
-          title={`Relatório de ${formatMonth(mes)}`}
-          description="Página individual gerada a partir do parâmetro da URL."
-        />
+          <PageHeader
+            eyebrow="Relatório mensal"
+            title={`Relatório de ${formatMonth(mes)}`}
+            description="Página individual gerada a partir do parâmetro da URL."
+          />
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Saldo" value={formatCurrency(totals.balance)} icon={LockKeyhole} />
-          <StatCard label="Receitas" value={formatCurrency(totals.income)} tone="sky" icon={LockKeyhole} />
-          <StatCard label="Despesas fixas" value={formatCurrency(totals.fixed)} tone="amber" icon={LockKeyhole} />
-          <StatCard label="Despesas variáveis" value={formatCurrency(totals.variable)} tone="rose" icon={LockKeyhole} />
-        </section>
+          <section className="stat-grid">
+            <StatCard
+              label="Saldo"
+              value={formatCurrency(totals.balance)}
+              icon={CircleDollarSign}
+              tone={totals.balance >= 0 ? "emerald" : "rose"}
+              featured
+            />
+            <StatCard
+              label="Receitas"
+              value={formatCurrency(totals.income)}
+              tone="sky"
+              icon={ArrowUpRight}
+            />
+            <StatCard
+              label="Despesas fixas"
+              value={formatCurrency(totals.fixed)}
+              tone="amber"
+              icon={ReceiptText}
+            />
+            <StatCard
+              label="Despesas variáveis"
+              value={formatCurrency(totals.variable)}
+              tone="rose"
+              icon={TrendingUp}
+            />
+          </section>
 
         <section className="mt-6 grid gap-5 xl:grid-cols-2">
           <article className="card p-5 sm:p-6">
@@ -97,7 +126,8 @@ export default async function RelatorioMesPage({ params }) {
             <TransactionsTable transactions={visible} />
           </div>
         </section>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

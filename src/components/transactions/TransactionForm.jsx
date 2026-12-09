@@ -245,11 +245,7 @@ export default function TransactionForm({
           </div>
         )}
 
-        {error && (
-          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+        {error && <p className="alert-error">{error}</p>}
 
         <div className="flex gap-2 pt-1">
           <button type="submit" disabled={pending} className="btn-primary flex-1">

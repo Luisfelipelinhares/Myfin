@@ -2,12 +2,22 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LoaderCircle, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import {
+  Check,
+  LoaderCircle,
+  Pencil,
+  Plus,
+  Save,
+  Tags,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   CATEGORY_COLORS,
   CATEGORY_ICONS,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
+  categorySwatchClass,
 } from "@/lib/finance";
 import {
   createCategory,
@@ -146,7 +156,10 @@ export default function CategoryManager({
 
   return (
     <div className="space-y-5">
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-2xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5"
+      >
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-2">
             <label className="label" htmlFor="cat-name">
@@ -173,7 +186,7 @@ export default function CategoryManager({
               value={type}
               disabled={Boolean(editingId)}
               onChange={(event) => setType(event.target.value)}
-              className="input disabled:bg-slate-100"
+              className="input"
             >
               <option value="expense">Despesa</option>
               <option value="income">Receita</option>
@@ -191,10 +204,10 @@ export default function CategoryManager({
                   type="button"
                   onClick={() => setIcon(iconName)}
                   title={iconName}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                     icon === iconName
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-700 shadow-sm"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-100"
                   }`}
                 >
                   <CategoryIcon name={iconName} className="h-4 w-4" />
@@ -205,36 +218,32 @@ export default function CategoryManager({
 
           <div>
             <span className="label">Cor</span>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {CATEGORY_COLORS.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() => setColor(hex)}
-                  aria-label={`Selecionar cor ${hex}`}
-                  className={`h-7 w-7 rounded-full border-2 transition ${
-                    color === hex
-                      ? "scale-110 border-slate-900"
-                      : "border-transparent hover:scale-105"
-                  }`}
-                  style={{ backgroundColor: hex }}
-                />
-              ))}
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              {CATEGORY_COLORS.map((hex) => {
+                const isSelected = color.toLowerCase() === hex.toLowerCase();
+                return (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => setColor(hex)}
+                    aria-label={`Selecionar cor ${hex}`}
+                    aria-pressed={isSelected}
+                    className={`color-swatch-btn ${categorySwatchClass(hex)} ${
+                      isSelected ? "color-swatch-btn-selected" : ""
+                    }`}
+                  >
+                    {isSelected && (
+                      <Check className="h-4 w-4 stroke-[2.75] text-white" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {error && (
-          <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        {feedback && (
-          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            {feedback}
-          </p>
-        )}
+        {error && <p className="alert-error">{error}</p>}
+        {feedback && <p className="alert-success">{feedback}</p>}
 
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={pending} className="btn-primary">
@@ -265,47 +274,62 @@ export default function CategoryManager({
           Suas categorias personalizadas ({categories.length})
         </h3>
         {categories.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 px-4 py-5 text-center text-sm text-slate-500">
-            Você ainda não criou categorias personalizadas. Use o formulário acima
-            para adicionar.
-          </p>
+          <div className="empty-state py-8">
+            <div className="empty-state-icon">
+              <Tags className="h-5 w-5" />
+            </div>
+            <p className="text-sm font-semibold text-slate-700">
+              Nenhuma categoria personalizada ainda
+            </p>
+            <p className="max-w-sm text-xs text-slate-500">
+              Use o formulário acima para criar categorias com nome, ícone e cor
+              próprios.
+            </p>
+          </div>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             {categories.map((category) => (
               <li
                 key={category.id}
-                className="flex items-center justify-between gap-3 px-4 py-2.5"
+                className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-50/80"
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
-                    style={{ backgroundColor: category.color || "#059669" }}
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm ${categorySwatchClass(category.color)}`}
                   >
                     <CategoryIcon name={category.icon} className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900">
                       {category.name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <span
+                      className={
+                        category.type === "income"
+                          ? "badge-income mt-0.5"
+                          : "badge-expense-variable mt-0.5"
+                      }
+                    >
                       {category.type === "income" ? "Receita" : "Despesa"}
-                    </p>
+                    </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => startEdit(category)}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                    className="icon-btn-edit"
                     title="Editar categoria"
+                    aria-label={`Editar categoria ${category.name}`}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(category)}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                    className="icon-btn-danger"
                     title="Excluir categoria"
+                    aria-label={`Excluir categoria ${category.name}`}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -316,8 +340,10 @@ export default function CategoryManager({
         )}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-        <p className="font-medium text-slate-700">Categorias padrão do sistema:</p>
+      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3.5 text-xs text-slate-600">
+        <p className="font-semibold text-slate-700">
+          Categorias padrão do sistema:
+        </p>
         <p className="mt-1">
           <strong>Despesas:</strong> {EXPENSE_CATEGORIES.join(", ")}
         </p>

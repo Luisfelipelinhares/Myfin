@@ -30,7 +30,7 @@ export default async function MinhaContaPage() {
     : "—";
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="app-shell">
       <Navbar
         activePath="/minha-conta"
         userName={profile?.name}

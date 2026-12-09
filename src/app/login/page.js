@@ -2,7 +2,14 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BarChart3, LogIn, ShieldCheck, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  LoaderCircle,
+  LogIn,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 import { login } from "@/actions/auth";
 
 export default function LoginPage() {
@@ -90,14 +97,14 @@ export default function LoginPage() {
                 />
               </div>
 
-              {state?.error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
-                  {state.error}
-                </p>
-              )}
+              {state?.error && <p className="alert-error">{state.error}</p>}
 
               <button type="submit" disabled={isPending} className="btn-primary w-full">
-                <LogIn className="h-4 w-4" />
+                {isPending ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogIn className="h-4 w-4" />
+                )}
                 {isPending ? "Entrando..." : "Entrar"}
               </button>
             </form>

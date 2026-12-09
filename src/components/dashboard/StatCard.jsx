@@ -1,25 +1,56 @@
-export default function StatCard({ label, value, hint, icon: Icon, tone = "emerald" }) {
-  const tones = {
-    emerald: "bg-emerald-50 text-emerald-700",
-    sky: "bg-sky-50 text-sky-700",
-    amber: "bg-amber-50 text-amber-700",
-    rose: "bg-rose-50 text-rose-700",
-    slate: "bg-slate-100 text-slate-700",
+export default function StatCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = "emerald",
+  featured = false,
+}) {
+  const iconTones = {
+    emerald: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70",
+    sky: "bg-sky-50 text-sky-700 ring-1 ring-sky-200/70",
+    amber: "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70",
+    rose: "bg-rose-50 text-rose-700 ring-1 ring-rose-200/70",
+    slate: "bg-slate-100 text-slate-700 ring-1 ring-slate-200",
   };
 
+  const accentTones = {
+    emerald: "bg-emerald-500",
+    sky: "bg-sky-500",
+    amber: "bg-amber-500",
+    rose: "bg-rose-500",
+    slate: "bg-slate-400",
+  };
+
+  const valueTone = featured
+    ? tone === "rose"
+      ? "text-rose-700"
+      : "text-emerald-700"
+    : "text-slate-900";
+
   return (
-    <article className="card p-5 transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+    <article
+      className={`stat-card ${featured ? "stat-card-featured" : ""}`}
+    >
+      <span
+        className={`stat-card-accent ${accentTones[tone] || accentTones.slate}`}
+        aria-hidden="true"
+      />
+      <div className="stat-card-body">
+        <div className="stat-card-content">
+          <p className="stat-card-label" title={label}>
+            {label}
+          </p>
+          <p className={`stat-card-value ${valueTone}`} title={String(value)}>
             {value}
           </p>
-          {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+          {hint && (
+            <p className="stat-card-hint" title={hint}>
+              {hint}
+            </p>
+          )}
         </div>
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tones[tone] || tones.slate}`}
-        >
+        <div className={`stat-card-icon ${iconTones[tone] || iconTones.slate}`}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

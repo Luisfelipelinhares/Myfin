@@ -2,7 +2,13 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { ArrowLeft, LockKeyhole, UserPlus, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  LoaderCircle,
+  LockKeyhole,
+  UserPlus,
+  Wallet,
+} from "lucide-react";
 import { signup } from "@/actions/auth";
 
 export default function CadastroPage() {
@@ -101,20 +107,16 @@ export default function CadastroPage() {
                 />
               </div>
 
-              {state?.error && (
-                <p className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
-                  {state.error}
-                </p>
-              )}
+              {state?.error && <p className="alert-error">{state.error}</p>}
 
-              {state?.success && (
-                <p className="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
-                  {state.success}
-                </p>
-              )}
+              {state?.success && <p className="alert-success">{state.success}</p>}
 
               <button type="submit" disabled={isPending} className="btn-primary w-full">
-                <UserPlus className="h-4 w-4" />
+                {isPending ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" />
+                ) : (
+                  <UserPlus className="h-4 w-4" />
+                )}
                 {isPending ? "Criando..." : "Criar conta"}
               </button>
             </form>

@@ -28,6 +28,27 @@ export const CATEGORY_COLORS = [
   "#ec4899",
 ];
 
+const colorTokenByHex = {
+  "#059669": { swatch: "swatch-emerald", progress: "progress-emerald" },
+  "#0ea5e9": { swatch: "swatch-sky", progress: "progress-sky" },
+  "#8b5cf6": { swatch: "swatch-violet", progress: "progress-violet" },
+  "#f59e0b": { swatch: "swatch-amber", progress: "progress-amber" },
+  "#ef4444": { swatch: "swatch-red", progress: "progress-red" },
+  "#14b8a6": { swatch: "swatch-teal", progress: "progress-teal" },
+  "#6366f1": { swatch: "swatch-indigo", progress: "progress-indigo" },
+  "#ec4899": { swatch: "swatch-pink", progress: "progress-pink" },
+};
+
+export function categorySwatchClass(hex) {
+  const key = String(hex || "").toLowerCase();
+  return colorTokenByHex[key]?.swatch || "swatch-emerald";
+}
+
+export function categoryProgressClass(hex) {
+  const key = String(hex || "").toLowerCase();
+  return colorTokenByHex[key]?.progress || "progress-emerald";
+}
+
 export const CATEGORY_ICONS = [
   "Tag",
   "Home",

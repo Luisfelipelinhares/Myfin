@@ -208,11 +208,7 @@ export default function TransactionsManager({
           </div>
         </div>
 
-        {message && (
-          <p className="mb-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            {message}
-          </p>
-        )}
+        {message && <p className="alert-success mb-5">{message}</p>}
 
         {showForm && (
           <section className="card mb-6 p-5 sm:p-6">
@@ -240,21 +236,31 @@ export default function TransactionsManager({
         )}
 
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
-          <div className="card px-4 py-3">
-            <p className="text-xs text-slate-500">Receitas no período</p>
-            <p className="mt-1 font-semibold text-emerald-700">
+          <div className="card px-4 py-3.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Receitas no período
+            </p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-emerald-700">
               {formatCurrency(totals.income)}
             </p>
           </div>
-          <div className="card px-4 py-3">
-            <p className="text-xs text-slate-500">Despesas no período</p>
-            <p className="mt-1 font-semibold text-rose-700">
+          <div className="card px-4 py-3.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Despesas no período
+            </p>
+            <p className="mt-1 text-lg font-bold tabular-nums text-rose-700">
               {formatCurrency(totals.expenses)}
             </p>
           </div>
-          <div className="card px-4 py-3">
-            <p className="text-xs text-slate-500">Saldo no período</p>
-            <p className="mt-1 font-semibold text-slate-900">
+          <div className="card px-4 py-3.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Saldo no período
+            </p>
+            <p
+              className={`mt-1 text-lg font-bold tabular-nums ${
+                totals.balance >= 0 ? "text-emerald-700" : "text-rose-700"
+              }`}
+            >
               {formatCurrency(totals.balance)}
             </p>
           </div>

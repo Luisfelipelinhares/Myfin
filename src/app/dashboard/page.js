@@ -22,7 +22,7 @@ export default async function DashboardPage({ searchParams }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="app-shell">
       <Navbar
         activePath="/dashboard"
         userName={profile?.name}

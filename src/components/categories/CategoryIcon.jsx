@@ -15,7 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 
-const ICON_MAP = {
+const iconMap = {
   Tag,
   Home,
   Utensils,
@@ -31,6 +31,6 @@ const ICON_MAP = {
 };
 
 export default function CategoryIcon({ name = "Tag", className = "h-4 w-4" }) {
-  const Icon = ICON_MAP[name] || Tag;
+  const Icon = iconMap[name] || Tag;
   return <Icon className={className} />;
 }

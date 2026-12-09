@@ -21,7 +21,7 @@ export default async function MovimentacoesPage({ searchParams }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="app-shell">
       <Navbar
         activePath="/movimentacoes"
         userName={profile?.name}

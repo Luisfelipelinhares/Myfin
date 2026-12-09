@@ -7,7 +7,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 
-const FEATURES = [
+const features = [
   {
     icon: Wallet,
     title: "Receitas e despesas",
@@ -55,7 +55,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 sm:pt-24">
+        <div className="relative mx-auto max-w-6xl px-6 pb-16 pt-16 sm:pb-20 sm:pt-24">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-200">
             <GraduationCap className="h-3.5 w-3.5" />
             Projeto acadêmico · Next.js + Supabase
@@ -83,10 +83,10 @@ export default function HomePage() {
         </div>
       </div>
 
-      <section className="mx-auto -mt-10 max-w-6xl px-6 pb-20">
-        <div className="grid gap-5 md:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <article key={title} className="card p-6">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-14 sm:py-16">
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+          {features.map(({ icon: Icon, title, text }) => (
+            <article key={title} className="card flex h-full flex-col p-6">
               <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                 <Icon className="h-5 w-5" />
               </div>
