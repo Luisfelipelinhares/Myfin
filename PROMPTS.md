@@ -247,3 +247,32 @@ Registro dos principais prompts utilizados no desenvolvimento do projeto acadêm
 > - Caso o usuário altere o valor fixo no futuro (ex: em março), janeiro e fevereiro devem manter o histórico anterior, enquanto março em diante passam a adotar o novo valor.
 
 **O que foi feito:** Criação da tabela `monthly_budgets` com RLS via migration (`20261209170900_create_monthly_budgets.sql`) aplicada no Supabase, função `resolveBudgetForMonth` para herança de valores fixos preservando histórico anterior e sobrescritas pontuais, Server Actions (`saveMonthlyBudget` e `deleteMonthlyBudget`), inclusão de meses futuros no filtro e componente `MonthlyBudgetCard` integrado no Dashboard e em Minha Conta.
+
+---
+
+## 9. Posicionamento, espaçamento e responsividade dos cards de resumo
+
+**Prompt:**
+> Ajuste o posicionamento, espaçamento e responsividade dos cards/balões de resumo na tela inicial (dashboard) para corrigir problemas de alinhamento e quebra de layout.
+>
+> Requisitos:
+> - Inspecione o container dos balões/cards na página inicial e padronize o layout usando CSS Grid ou Flexbox com `gap` uniforme e alturas alinhadas (`items-stretch`).
+> - Ajuste o `padding` interno, o tamanho das fontes dos valores monetários e o truncamento de textos longos para evitar que números ou títulos transbordem ou quebrem de forma desigual entre os balões.
+> - Garanta que o layout se adapte perfeitamente em telas desktop, tablet e mobile (ex: 3 colunas no desktop, 2 no tablet e 1 no mobile), mantendo os estilos organizados em arquivos CSS/classes externas sem estilos inline.
+
+**O que foi feito:** Padronização do grid responsivo (`.stat-grid`) com `items-stretch`, alturas uniformes (`h-full`), `padding` responsivo, escala tipográfica e truncamento (`truncate` + `tabular-nums`) em classes externas no `globals.css`, aplicadas nos cards do Dashboard, Relatórios e Landing Page.
+
+---
+
+## 10. Refatoração visual da interface e remoção de estilos inline
+
+**Prompt:**
+> Realize uma refatoração visual na interface da aplicação para deixá-la mais moderna, limpa e intuitiva, mantendo toda a lógica e funcionalidades atuais intactas.
+>
+> Requisitos:
+> - Hierarquia visual: Destaque os indicadores principais (saldo, receitas, despesas e meta mensal) com tipografia clara, contraste adequado e espaçamento consistente.
+> - Componentes: Padronize bordas (`border-radius`), sombras sutis, estados de `:hover` e `:focus` em botões, inputs, tabelas e modais.
+> - Feedback visual: Adicione estados claros de carregamento (skeletons ou spinners), estados vazios amigáveis quando não houver lançamentos no mês e indicadores visuais intuitivos (cores semânticas para entradas, saídas e alertas de limite).
+> - Mantenha a separação de estilos em arquivos CSS externos (sem `style={{...}}` inline) e siga a convenção `camelCase` no código.
+
+**O que foi feito:** Refatoração visual completa do design system em `src/app/globals.css` (botões, inputs, badges semânticos, tabelas, modais com `backdrop-blur`, barras `<progress>` nativas, paleta `.swatch-*` explícita sem `style` inline e ajuste do `tailwind.config.mjs`), destaque de hierarquia no Saldo e Meta Mensal, adição de skeletons de carregamento por rota, estados vazios orientativos, tooltips customizados nos gráficos e ajuste de espaçamento dos cards da Landing Page.
