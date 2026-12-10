@@ -1,4 +1,31 @@
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { MotionRoot } from "@/components/ui/MotionPrimitives";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem("myfin-theme");
+    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "dark") document.documentElement.classList.add("dark");
+  } catch (e) {}
+})();
+`;
 
 export const metadata = {
   title: {
@@ -11,9 +38,16 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
-      <body className="min-h-screen bg-slate-100 font-sans text-slate-900">
-        {children}
+    <html
+      lang="pt-BR"
+      className={`${inter.variable} ${plusJakarta.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen font-sans">
+        <MotionRoot>{children}</MotionRoot>
       </body>
     </html>
   );
