@@ -5,14 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { AnimatePresence, m } from "framer-motion";
-import {
-  ArrowUpRight,
-  ChevronRight,
-  CircleDollarSign,
-  Plus,
-  ReceiptText,
-  TrendingUp,
-} from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import {
   categoryChartData,
   monthlyChartData,
@@ -284,7 +277,7 @@ export default function DashboardClient({
                 amount={totals.balance}
                 hint="Receitas − despesas"
                 badge={totals.balance >= 0 ? "Saldo positivo" : "Atenção"}
-                icon={CircleDollarSign}
+                iconName="CircleDollarSign"
                 tone={totals.balance >= 0 ? "emerald" : "rose"}
                 featured
               />
@@ -293,7 +286,7 @@ export default function DashboardClient({
                 amount={totals.income}
                 hint="Entradas no período"
                 badge={`${incomeCount} ${incomeCount === 1 ? "entrada" : "entradas"}`}
-                icon={ArrowUpRight}
+                iconName="ArrowUpRight"
                 tone="sky"
               />
               <StatCard
@@ -301,7 +294,7 @@ export default function DashboardClient({
                 amount={totals.fixed}
                 hint="Recorrentes no mês"
                 badge={fixedShare}
-                icon={ReceiptText}
+                iconName="ReceiptText"
                 tone="amber"
               />
               <StatCard
@@ -309,7 +302,7 @@ export default function DashboardClient({
                 amount={totals.variable}
                 hint="Gastos do dia a dia"
                 badge={variableShare}
-                icon={TrendingUp}
+                iconName="TrendingUp"
                 tone="rose"
               />
             </section>

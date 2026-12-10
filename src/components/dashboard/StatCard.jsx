@@ -1,7 +1,24 @@
 "use client";
 
+import {
+  ArrowUpRight,
+  CalendarDays,
+  CircleDollarSign,
+  LockKeyhole,
+  ReceiptText,
+  TrendingUp,
+} from "lucide-react";
 import AnimatedCurrency from "@/components/ui/AnimatedCurrency";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+
+const iconMap = {
+  CircleDollarSign,
+  ArrowUpRight,
+  ReceiptText,
+  TrendingUp,
+  CalendarDays,
+  LockKeyhole,
+};
 
 export default function StatCard({
   label,
@@ -9,10 +26,13 @@ export default function StatCard({
   value,
   hint,
   badge,
-  icon: Icon,
+  iconName = "CircleDollarSign",
+  icon: CustomIcon,
   tone = "emerald",
   featured = false,
 }) {
+  const Icon = CustomIcon || iconMap[iconName] || CircleDollarSign;
+
   const iconToneMap = {
     emerald: "stat-icon-emerald",
     sky: "stat-icon-sky",

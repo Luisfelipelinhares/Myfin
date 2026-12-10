@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  CircleDollarSign,
-  ReceiptText,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getPrivateData } from "@/lib/data";
 import {
   categoryChartData,
@@ -83,7 +77,7 @@ export default async function RelatorioMesPage({ params }) {
               label="Saldo"
               amount={totals.balance}
               hint="Resultado do mês"
-              icon={CircleDollarSign}
+              iconName="CircleDollarSign"
               tone={totals.balance >= 0 ? "emerald" : "rose"}
               featured
             />
@@ -92,21 +86,21 @@ export default async function RelatorioMesPage({ params }) {
               amount={totals.income}
               hint="Entradas no mês"
               tone="sky"
-              icon={ArrowUpRight}
+              iconName="ArrowUpRight"
             />
             <StatCard
               label="Despesas fixas"
               amount={totals.fixed}
               hint="Compromissos fixos"
               tone="amber"
-              icon={ReceiptText}
+              iconName="ReceiptText"
             />
             <StatCard
               label="Despesas variáveis"
               amount={totals.variable}
               hint="Gastos variáveis"
               tone="rose"
-              icon={TrendingUp}
+              iconName="TrendingUp"
             />
           </section>
 

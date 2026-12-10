@@ -2,14 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  ChevronRight,
-  CircleDollarSign,
-  FolderKanban,
-  ReceiptText,
-  TrendingUp,
-} from "lucide-react";
+import { ChevronRight, FolderKanban } from "lucide-react";
 import {
   categoryChartData,
   categoryProgressClass,
@@ -97,7 +90,7 @@ export default function ReportsClient({
                 amount={totals.balance}
                 hint="Resultado líquido"
                 badge={totals.balance >= 0 ? "Superávit" : "Déficit"}
-                icon={CircleDollarSign}
+                iconName="CircleDollarSign"
                 tone={totals.balance >= 0 ? "emerald" : "rose"}
                 featured
               />
@@ -106,7 +99,7 @@ export default function ReportsClient({
                 amount={totals.income}
                 hint="Total de entradas"
                 tone="sky"
-                icon={ArrowUpRight}
+                iconName="ArrowUpRight"
               />
               <StatCard
                 label="Despesas fixas"
@@ -114,7 +107,7 @@ export default function ReportsClient({
                 hint="Compromissos mensais"
                 badge={fixedShare}
                 tone="amber"
-                icon={ReceiptText}
+                iconName="ReceiptText"
               />
               <StatCard
                 label="Despesas variáveis"
@@ -122,7 +115,7 @@ export default function ReportsClient({
                 hint="Consumo variável"
                 badge={variableShare}
                 tone="rose"
-                icon={TrendingUp}
+                iconName="TrendingUp"
               />
             </section>
           </StaggerItem>
