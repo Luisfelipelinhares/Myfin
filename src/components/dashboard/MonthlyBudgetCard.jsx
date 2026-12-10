@@ -19,6 +19,7 @@ import {
   resolveBudgetForMonth,
 } from "@/lib/finance";
 import { deleteMonthlyBudget, saveMonthlyBudget } from "@/actions/budgets";
+import SpotlightCard from "@/components/ui/SpotlightCard";
 
 export default function MonthlyBudgetCard({
   budgets = [],
@@ -116,7 +117,7 @@ export default function MonthlyBudgetCard({
   }
 
   return (
-    <section className="card card-hover mt-5 p-5 sm:p-6">
+    <SpotlightCard as="section" className="card card-hover mt-5 p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
           <div
@@ -313,6 +314,6 @@ export default function MonthlyBudgetCard({
           </m.form>
         )}
       </AnimatePresence>
-    </section>
+    </SpotlightCard>
   );
 }

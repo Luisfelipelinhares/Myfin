@@ -30,6 +30,7 @@ import {
   DynamicIncomeExpenseChart,
 } from "@/components/charts/DynamicCharts";
 import TransactionsTable from "@/components/transactions/TransactionsTable";
+import SpotlightCard from "@/components/ui/SpotlightCard";
 import {
   StaggerContainer,
   StaggerItem,
@@ -325,7 +326,7 @@ export default function DashboardClient({
 
           <StaggerItem>
             <section className="grid gap-5 xl:grid-cols-2">
-              <article className="card card-hover p-5 sm:p-6">
+              <SpotlightCard as="article" className="card card-hover p-5 sm:p-6">
                 <div className="mb-5 flex items-center justify-between">
                   <div>
                     <h2 className="font-display text-base font-bold text-slate-900">
@@ -337,9 +338,9 @@ export default function DashboardClient({
                   </div>
                 </div>
                 <DynamicIncomeExpenseChart data={chartData} />
-              </article>
+              </SpotlightCard>
 
-              <article className="card card-hover p-5 sm:p-6">
+              <SpotlightCard as="article" className="card card-hover p-5 sm:p-6">
                 <div className="mb-5 flex items-center justify-between">
                   <div>
                     <h2 className="font-display text-base font-bold text-slate-900">
@@ -351,7 +352,7 @@ export default function DashboardClient({
                   </div>
                 </div>
                 <DynamicCategoryChart data={categories} />
-              </article>
+              </SpotlightCard>
             </section>
           </StaggerItem>
 

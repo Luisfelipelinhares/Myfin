@@ -1,6 +1,7 @@
 "use client";
 
 import AnimatedCurrency from "@/components/ui/AnimatedCurrency";
+import SpotlightCard from "@/components/ui/SpotlightCard";
 
 export default function StatCard({
   label,
@@ -33,7 +34,7 @@ export default function StatCard({
   if (featured) {
     const isPositive = !hasNumericAmount || amount >= 0;
     return (
-      <article className="stat-card-hero">
+      <SpotlightCard as="article" className="stat-card-hero">
         <div className="stat-card-body">
           <div className="stat-card-content">
             <p className="stat-card-label-hero" title={label}>
@@ -68,12 +69,12 @@ export default function StatCard({
             {badge || (isPositive ? "Em dia" : "Negativo")}
           </span>
         </div>
-      </article>
+      </SpotlightCard>
     );
   }
 
   return (
-    <article className="stat-card">
+    <SpotlightCard as="article" className="stat-card">
       <div className="stat-card-body">
         <div className="stat-card-content">
           <p className="stat-card-label" title={label}>
@@ -108,6 +109,6 @@ export default function StatCard({
           )}
         </div>
       )}
-    </article>
+    </SpotlightCard>
   );
 }
