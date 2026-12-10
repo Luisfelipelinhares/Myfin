@@ -6,6 +6,10 @@ const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   outputFileTracingRoot: currentDirectory,
+  devIndicators: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion", "recharts"],
+  },
 };
 
 export default nextConfig;
