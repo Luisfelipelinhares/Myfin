@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getPrivateData } from "@/lib/data";
-import { currentMonth } from "@/lib/finance";
+import { currentMonth, windowStartForMonth } from "@/lib/finance";
 import Navbar from "@/components/layout/Navbar";
 import ReportsClient from "@/components/charts/ReportsClient";
 
@@ -12,8 +12,10 @@ export const metadata = {
 
 export default async function RelatoriosPage({ searchParams }) {
   const { month = currentMonth() } = await searchParams;
+  const fromDate = windowStartForMonth(month, 5);
   const { user, profile, transactions, categories } = await getPrivateData({
-    month: null,
+    fromDate,
+    includeBudgets: false,
   });
 
   if (!user) {

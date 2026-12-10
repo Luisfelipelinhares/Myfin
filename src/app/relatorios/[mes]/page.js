@@ -19,8 +19,10 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import PageHeader from "@/components/layout/PageHeader";
 import StatCard from "@/components/dashboard/StatCard";
-import IncomeExpenseChart from "@/components/charts/IncomeExpenseChart";
-import CategoryChart from "@/components/charts/CategoryChart";
+import {
+  DynamicCategoryChart,
+  DynamicIncomeExpenseChart,
+} from "@/components/charts/DynamicCharts";
 import TransactionsTable from "@/components/transactions/TransactionsTable";
 
 // Dados financeiros são privados: não devem ser pré-renderizados nem cacheados.
@@ -38,7 +40,10 @@ export default async function RelatorioMesPage({ params }) {
   }
 
   const { user, profile, transactions, categories: userCategories } =
-    await getPrivateData({ month: null });
+    await getPrivateData({
+      fromDate: `${mes.slice(0, 4)}-01-01`,
+      includeBudgets: false,
+    });
 
   if (!user) {
     redirect("/login");
@@ -76,26 +81,30 @@ export default async function RelatorioMesPage({ params }) {
           <section className="stat-grid">
             <StatCard
               label="Saldo"
-              value={formatCurrency(totals.balance)}
+              amount={totals.balance}
+              hint="Resultado do mês"
               icon={CircleDollarSign}
               tone={totals.balance >= 0 ? "emerald" : "rose"}
               featured
             />
             <StatCard
               label="Receitas"
-              value={formatCurrency(totals.income)}
+              amount={totals.income}
+              hint="Entradas no mês"
               tone="sky"
               icon={ArrowUpRight}
             />
             <StatCard
               label="Despesas fixas"
-              value={formatCurrency(totals.fixed)}
+              amount={totals.fixed}
+              hint="Compromissos fixos"
               tone="amber"
               icon={ReceiptText}
             />
             <StatCard
               label="Despesas variáveis"
-              value={formatCurrency(totals.variable)}
+              amount={totals.variable}
+              hint="Gastos variáveis"
               tone="rose"
               icon={TrendingUp}
             />
@@ -106,13 +115,13 @@ export default async function RelatorioMesPage({ params }) {
             <h2 className="mb-5 text-base font-semibold text-slate-900">
               Receitas x despesas
             </h2>
-            <IncomeExpenseChart data={chartData} />
+            <DynamicIncomeExpenseChart data={chartData} />
           </article>
           <article className="card p-5 sm:p-6">
             <h2 className="mb-5 text-base font-semibold text-slate-900">
               Categorias do mês
             </h2>
-            <CategoryChart data={categories} />
+            <DynamicCategoryChart data={categories} />
           </article>
         </section>
 

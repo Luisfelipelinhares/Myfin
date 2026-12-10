@@ -10,7 +10,12 @@ export const dynamic = "force-dynamic";
 export async function GET(request) {
   try {
     const month = request.nextUrl.searchParams.get("month");
-    const { user, transactions } = await getPrivateData({ month });
+    const { user, transactions } = await getPrivateData({
+      month,
+      includeProfile: false,
+      includeCategories: false,
+      includeBudgets: false,
+    });
 
     if (!user) {
       return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
