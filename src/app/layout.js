@@ -1,5 +1,6 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionRoot } from "@/components/ui/MotionPrimitives";
+import CursorSpotlight from "@/components/ui/CursorSpotlight";
 import "./globals.css";
 
 const inter = Inter({
@@ -47,7 +48,10 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen font-sans">
-        <MotionRoot>{children}</MotionRoot>
+        <MotionRoot>
+          <CursorSpotlight />
+          {children}
+        </MotionRoot>
       </body>
     </html>
   );
