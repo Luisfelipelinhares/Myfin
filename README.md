@@ -22,6 +22,7 @@ O projeto está sendo desenvolvido como parte de uma atividade acadêmica, utili
 ### Ferramentas e serviços
 
 - **Next.js Server Actions:** operações e comunicação com o servidor.
+- **Framer Motion & date-fns:** micro-interações, números animados e manipulação de datas/recorrência.
 - **Supabase Auth:** autenticação e gerenciamento de usuários.
 - **Supabase Database:** armazenamento dos dados financeiros.
 - **Row Level Security (RLS):** proteção dos dados individuais dos usuários.
@@ -37,9 +38,12 @@ O projeto está sendo desenvolvido como parte de uma atividade acadêmica, utili
 - [x] Separação entre despesas fixas e variáveis.
 - [x] Visualização do saldo disponível.
 - [x] Gráficos dinâmicos de receitas e despesas.
-- [x] Filtros de movimentações por mês e por categoria.
+- [x] Filtros de movimentações por mês e por categoria, com troca instantânea e cache em memória.
+- [x] Lançamentos fixos recorrentes (receitas e despesas), com exclusão pontual ou encerramento de recorrência.
+- [x] Meta mensal de gastos dinâmica por mês, com opção de valor fixo herdado pelos meses futuros.
 - [x] Categorias personalizadas por usuário (nome, ícone e cor), com criação rápida no formulário e em Minha Conta.
-- [x] Relatórios financeiros por categoria.
+- [x] Relatórios financeiros por categoria e rota dinâmica mensal (`/relatorios/[mes]`).
+- [x] Alternância entre Modo Claro e Modo Escuro (Obsidian + Verde Esmeralda) com persistência.
 - [x] Página de perfil e configurações pessoais.
 - [x] Proteção dos dados de cada usuário (middleware + RLS).
 
@@ -85,18 +89,23 @@ myfin/
 │   │   ├── dashboard/
 │   │   ├── charts/
 │   │   ├── transactions/
+│   │   ├── ui/
 │   │   └── layout/
 │   ├── lib/
 │   │   ├── supabase/
 │   │   ├── data.js
-│   │   └── finance.js
+│   │   ├── finance.js
+│   │   └── useMonthTransactions.js
 │   └── actions/
 ├── scripts/
 │   └── db-migrate.mjs
 ├── supabase/
 │   └── migrations/
 │       ├── 20261207164300_initial_schema.sql
-│       └── 20261208162400_create_categories.sql
+│       ├── 20261208162400_create_categories.sql
+│       ├── 20261209170900_create_monthly_budgets.sql
+│       ├── 20261209190000_add_performance_indexes.sql
+│       └── 20261210000000_add_recurring_transactions.sql
 ├── .env.local
 ├── .env.example
 ├── .env.production.example
@@ -153,7 +162,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_publica_anon
 
 ### 5. Execute as migrations do banco (tabelas e políticas RLS)
 
-As migrations ficam em `supabase/migrations/` e criam `profiles`, `transactions`, `categories`, índices, trigger de perfil e políticas **RLS**.
+As migrations ficam em `supabase/migrations/` e criam `profiles`, `transactions` (com suporte a recorrência), `categories`, `monthly_budgets`, índices compostos, trigger de perfil e políticas **RLS**.
 
 Você pode aplicá-las no terminal usando os scripts do `package.json`:
 

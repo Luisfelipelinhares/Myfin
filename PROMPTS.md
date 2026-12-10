@@ -414,3 +414,17 @@ Registro dos principais prompts utilizados no desenvolvimento do projeto acadêm
 > - **Performance e Acessibilidade:** Desative o efeito automaticamente em dispositivos touch (`@media (hover: none)`) e mantenha toda a estilização organizada em arquivos CSS externos (usando CSS Custom Properties e classes em `camelCase`).
 
 **O que foi feito:** Atualização da paleta escura em `globals.css` para base Obsidian (`#06080D` e superfícies `#0C101A` / `backdrop-filter`), correção de `input:-webkit-autofill` para tema escuro, botão de alto contraste `.btn-landing-cta`, unificação do fundo em `/`, `/login` e `/cadastro` com horizonte luminoso (`.luminous-horizon-line`), malha pontilhada (`.dot-mesh-grid`) e divisor vertical luminoso (`.vertical-luminous-divider`), criação dos componentes `CursorSpotlight.jsx` e `SpotlightCard.jsx` com `requestAnimationFrame` (desativados em `@media (hover: none)`) aplicados na Landing Page, Auth e Dashboard.
+
+---
+
+## 16. Correção de serialização de ícones no relatório mensal (`/relatorios/[mes]`)
+
+**Prompt:**
+> Corrija o erro de serialização entre Server Component e Client Component na página de detalhes do relatório mensal (`/relatorios/[month]` ou `/relatorios/[mes]`):
+>
+> 1. **Causa do erro:** A página `app/relatorios/[...]/page` (Server Component) está passando referências de componentes/funções do `lucide-react` (como `CircleDollarSign` ou similares) via `props` para um Client Component, gerando o erro `Functions cannot be passed directly to Client Components`.
+> 2. **Solução:**
+>    - Altere a passagem de ícones entre Server Components e Client Components nessa rota (e em componentes compartilhados de cards de métricas, se houver) para passar apenas o **nome do ícone em string** (ex: `iconName="CircleDollarSign"` ou `icon="dollar"`) e resolver o componente do `lucide-react` dentro do próprio Client Component através de um mapa/objeto de ícones, **ou** renderize o JSX (`<CircleDollarSign />`) como `children` / slot JSX em vez de passar a referência da função.
+> 3. **Verificação:** Teste o acesso direto à rota `/relatorios/2026-12` (clicando em um mês dentro de "Relatórios mensais detalhados") e confirme que a página carrega sem erros de runtime ou serialização.
+
+**O que foi feito:** Substituição da prop de função `icon` pela prop serializável `iconName` (string) em `StatCard.jsx` com resolução interna via `iconMap`, atualizando `src/app/relatorios/[mes]/page.js`, `DashboardClient.jsx` e `ReportsClient.jsx`, e validação do build em produção.
