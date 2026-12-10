@@ -4,8 +4,9 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Pencil,
-  Trash2,
   ReceiptText,
+  Repeat,
+  Trash2,
 } from "lucide-react";
 import {
   formatCurrency,
@@ -52,16 +53,31 @@ export default function TransactionsTable({
         <tbody className="divide-y divide-slate-100">
           {transactions.map((transaction) => {
             const isIncome = transaction.type === "income";
+            const isFixed = Boolean(
+              transaction.is_fixed ??
+                (!isIncome && transaction.expense_type === "fixed")
+            );
             const badgeClass = isIncome
               ? "badge-income"
-              : transaction.expense_type === "fixed"
+              : isFixed
               ? "badge-expense-fixed"
               : "badge-expense-variable";
 
             return (
               <tr key={transaction.id} className="data-table-row">
                 <td className="data-table-td font-semibold text-slate-900">
-                  {transaction.description}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>{transaction.description}</span>
+                    {isFixed && (
+                      <span
+                        className="badge-info text-[10px]"
+                        title="Lançamento recorrente mensal"
+                      >
+                        <Repeat className="h-2.5 w-2.5" />
+                        Fixo
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="data-table-td">
                   <span className={badgeClass}>

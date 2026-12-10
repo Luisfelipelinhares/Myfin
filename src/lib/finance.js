@@ -1,3 +1,14 @@
+import {
+  addMonths,
+  endOfMonth,
+  format,
+  isValid,
+  parse,
+  startOfMonth,
+  subMonths,
+} from "date-fns";
+import { ptBR } from "date-fns/locale";
+
 export const INCOME_CATEGORIES = [
   "Salário",
   "Freelance",
@@ -73,53 +84,67 @@ export function mergeCategories(userCategories = [], type, currentValue = "") {
   return [...new Set([...customNames, ...defaults, currentValue].filter(Boolean))];
 }
 
+function parseMonthDate(month) {
+  if (!/^\d{4}-\d{2}$/.test(String(month || ""))) return null;
+  const parsed = parse(`${month}-01`, "yyyy-MM-dd", new Date());
+  return isValid(parsed) ? parsed : null;
+}
+
 export function currentMonth() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  return format(new Date(), "yyyy-MM");
 }
 
 export function monthOptions(count = 12, futureCount = 3) {
-  const now = new Date();
+  const base = startOfMonth(new Date());
   const total = count + futureCount;
 
   return Array.from({ length: total }, (_, index) => {
     const offset = futureCount - index;
-    const date = new Date(
-      Date.UTC(now.getFullYear(), now.getMonth() + offset, 1)
-    );
-    return date.toISOString().slice(0, 7);
+    const date = offset >= 0 ? addMonths(base, offset) : subMonths(base, Math.abs(offset));
+    return format(date, "yyyy-MM");
   });
+}
+
+export function shiftMonth(month, delta = 0) {
+  const base = parseMonthDate(month) || startOfMonth(new Date());
+  const target = delta >= 0 ? addMonths(base, delta) : subMonths(base, Math.abs(delta));
+  return format(target, "yyyy-MM");
+}
+
+export function formatMonthCompact(month) {
+  const parsed = parseMonthDate(month);
+  if (!parsed) return formatMonth(month);
+  return format(parsed, "MMMM yyyy", { locale: ptBR });
 }
 
 export function formatMonth(month) {
   if (!month) return "Todos os meses";
 
-  const [year, monthNumber] = month.split("-").map(Number);
-  if (!year || !monthNumber) return month;
+  const parsed = parseMonthDate(month);
+  if (!parsed) return month;
 
-  const date = new Date(Date.UTC(year, monthNumber - 1, 1));
-  return new Intl.DateTimeFormat("pt-BR", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
+  return format(parsed, "MMMM 'de' yyyy", { locale: ptBR });
 }
 
 export function monthToRange(month) {
-  if (!month) return null;
-  if (!/^\d{4}-\d{2}$/.test(month)) return null;
+  const parsed = parseMonthDate(month);
+  if (!parsed) return null;
 
-  const [year, monthNumber] = month.split("-").map(Number);
-  if (monthNumber < 1 || monthNumber > 12) return null;
+  return {
+    start: format(startOfMonth(parsed), "yyyy-MM-dd"),
+    end: format(endOfMonth(parsed), "yyyy-MM-dd"),
+  };
+}
 
-  const start = new Date(Date.UTC(year, monthNumber - 1, 1))
-    .toISOString()
-    .slice(0, 10);
-  const end = new Date(Date.UTC(year, monthNumber, 0))
-    .toISOString()
-    .slice(0, 10);
+export function previousMonthEndDate(month) {
+  const parsed = parseMonthDate(month);
+  if (!parsed) return null;
+  return format(endOfMonth(subMonths(parsed, 1)), "yyyy-MM-dd");
+}
 
-  return { start, end };
+export function windowStartForMonth(month, monthsBack = 5) {
+  const base = parseMonthDate(month) || startOfMonth(new Date());
+  return format(startOfMonth(subMonths(base, monthsBack)), "yyyy-MM-dd");
 }
 
 export function formatCurrency(value) {
@@ -138,11 +163,43 @@ export function formatDate(value) {
   return new Intl.DateTimeFormat("pt-BR").format(date);
 }
 
+export function transactionAppliesToMonth(transaction, targetMonth) {
+  if (!targetMonth) return true;
+  const range = monthToRange(targetMonth);
+  if (!range) return false;
+
+  const txDate = String(transaction.date || "").slice(0, 10);
+  if (!txDate) return false;
+
+  const isFixed = Boolean(
+    transaction.is_fixed ??
+      (transaction.type === "expense" && transaction.expense_type === "fixed")
+  );
+
+  if (!isFixed) {
+    return txDate.slice(0, 7) === targetMonth;
+  }
+
+  if (txDate > range.end) return false;
+
+  const endDate = transaction.end_date
+    ? String(transaction.end_date).slice(0, 10)
+    : null;
+  if (endDate && endDate < range.start) return false;
+
+  const excluded = Array.isArray(transaction.excluded_months)
+    ? transaction.excluded_months
+    : [];
+  if (excluded.includes(targetMonth)) return false;
+
+  return true;
+}
+
 export function filterByMonth(transactions = [], month) {
   if (!month) return transactions;
 
-  return transactions.filter(
-    (transaction) => String(transaction.date || "").slice(0, 7) === month
+  return transactions.filter((transaction) =>
+    transactionAppliesToMonth(transaction, month)
   );
 }
 
@@ -174,36 +231,39 @@ export function summarize(transactions = []) {
   };
 }
 
-export function monthlyChartData(transactions = []) {
-  const grouped = new Map();
+export function monthlyChartData(transactions = [], targetMonth = currentMonth()) {
+  if (!transactions.length) return [];
 
-  for (const transaction of transactions) {
-    const key = String(transaction.date || "").slice(0, 7);
-    if (!key) continue;
+  const base = parseMonthDate(targetMonth) || startOfMonth(new Date());
+  const months = Array.from({ length: 6 }, (_, index) =>
+    format(subMonths(base, 5 - index), "yyyy-MM")
+  );
 
-    if (!grouped.has(key)) {
-      grouped.set(key, { month: key, income: 0, expenses: 0 });
-    }
+  return months
+    .map((monthKey) => {
+      const monthTransactions = filterByMonth(transactions, monthKey);
+      let income = 0;
+      let expenses = 0;
 
-    const item = grouped.get(key);
-    const amount = Number(transaction.amount) || 0;
+      for (const transaction of monthTransactions) {
+        const amount = Number(transaction.amount) || 0;
+        if (transaction.type === "income") {
+          income += amount;
+        } else {
+          expenses += amount;
+        }
+      }
 
-    if (transaction.type === "income") {
-      item.income += amount;
-    } else {
-      item.expenses += amount;
-    }
-  }
-
-  return [...grouped.values()]
-    .sort((a, b) => a.month.localeCompare(b.month))
-    .slice(-6)
-    .map((item) => ({
-      ...item,
-      label: formatMonth(item.month).replace(/^\w/, (letter) =>
-        letter.toUpperCase()
-      ),
-    }));
+      return {
+        month: monthKey,
+        income,
+        expenses,
+        label: formatMonth(monthKey).replace(/^\w/, (letter) =>
+          letter.toUpperCase()
+        ),
+      };
+    })
+    .filter((item) => item.income > 0 || item.expenses > 0);
 }
 
 export function categoryChartData(transactions = [], userCategories = []) {
@@ -275,12 +335,13 @@ export function validateTransaction(input = {}) {
   const category = String(input.category || "").trim();
   const date = String(input.date || "").trim();
   const type = input.type === "income" ? "income" : "expense";
+  const isFixed = Boolean(
+    input.is_fixed ??
+      input.isFixed ??
+      (type === "expense" && input.expense_type === "fixed")
+  );
   const expenseType =
-    type === "expense"
-      ? input.expense_type === "fixed"
-        ? "fixed"
-        : "variable"
-      : null;
+    type === "expense" ? (isFixed ? "fixed" : "variable") : null;
   const amount = Number(String(input.amount || "").replace(",", "."));
 
   if (!description) {
@@ -306,6 +367,7 @@ export function validateTransaction(input = {}) {
       date,
       type,
       expense_type: expenseType,
+      is_fixed: isFixed,
       amount: Math.round(amount * 100) / 100,
     },
   };
