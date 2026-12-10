@@ -388,3 +388,29 @@ Registro dos principais prompts utilizados no desenvolvimento do projeto acadêm
 > - **Organização CSS:** Centralize as cores usando **CSS Custom Properties (variáveis CSS)** no arquivo de estilos global (`--bg-primary`, `--bg-card`, `--border-subtle`, `--text-primary`, `--text-secondary`), mantendo os estilos separados em arquivos CSS externos.
 
 **O que foi feito:** Substituição de todas as ocorrências de `motion` por `m` (`MonthlyBudgetCard.jsx`, `DashboardClient.jsx`, `TransactionsManager.jsx`) com `MotionRoot` no `layout.js`, criação do componente `ThemeToggle.jsx` (persistência em `localStorage`), script pré-hidratação anti-flash no `layout.js`, configuração de `darkMode: "class"` e variáveis CSS (`--bg-primary`, `--bg-card`, `--border-subtle`, `--text-primary`, `--text-secondary`, `--chart-grid`, `--chart-tick`) em `globals.css` e adaptação dos gráficos Recharts.
+
+---
+
+## 15. Paleta Obsidian + Verde Esmeralda, divisores luminosos e Cursor Spotlight
+
+**Prompt:**
+> Realize uma atualização visual completa no Modo Escuro e na identidade luminosa do **MyFin** (Landing Page `/`, Login `/login`, Cadastro e Dashboard), substituindo os tons esverdeados opacos por uma estética **Obsidian / Carbono Profundo com Verde Esmeralda Fintech**, divisores luminosos e efeito interativo de brilho no cursor (*Cursor Spotlight*).
+>
+> ### 1. Nova Paleta do Modo Escuro (Obsidian + Verde Esmeralda)
+> - **Elimine o verde musgo/esverdeado do fundo:** Substitua os fundos escuros esverdeados (`#060D0B`, `#111C17`, etc.) por uma base neutra ultra-limpa de preto carbono profundo (`#06080D`) e superfícies elevadas em grafite escuro (`#0C101A` / `rgba(15, 23, 42, 0.65)` com `backdrop-filter: blur(12px)`).
+> - **Cor de destaque principal (Verde Esmeralda Fintech):** Use **Verde Esmeralda** (`#10B981` como cor principal, `#34D399` para brilhos/destaques de texto e `#059669` para estados de `:hover`) em botões primários, logo, badges ativos, focos de input e indicadores de receita/saldo positivo (mantendo o coral `#F43F5E` para despesas).
+> - **Card "Saldo Atual" (Hero Card):** Aplique um gradiente verde esmeralda profundo e elegante (`#062E24` para `#0B4A3A`) com borda esmeralda translúcida para destacá-lo dos demais cards.
+> - **Botão "Criar conta" na Landing Page:** Garanta alto contraste no botão **Criar conta** no topo direito da página inicial (fundo branco `#FFFFFF` com texto escuro `#06080D` ou verde esmeralda vibrante `#10B981`).
+> - **Correção de Autofill nos Inputs:** Adicione regras CSS para `input:-webkit-autofill` no tema escuro para impedir que o navegador pinte os campos de e-mail e senha de amarelo/oliva, forçando o fundo escuro (`#0B0F19`) e texto claro (`#F8FAFC`).
+>
+> ### 2. Reestruturação das Linhas Divisórias (Landing Page e Login)
+> - **Unificação de fundo:** Garanta que ambas as metades da Landing Page (`/`) e da tela de Login (`/login`) compartilhem a mesma base escura profunda (`#06080D`), eliminando o corte brusco de duas cores diferentes.
+> - **Horizonte Luminoso na Landing Page (`/`):** Substitua a divisão horizontal entre a seção Hero e a grade dos 3 cards por um **divisor luminoso em gradiente** (`1px` de altura, transparente nas extremidades e brilhante em verde esmeralda `#10B981` / `#34D399` no centro) acompanhado de uma névoa radial sutil acima da linha.
+> - **Divisor Vertical e Malha Geométrica no Login (`/login`):** Substitua o corte vertical seco no meio da tela por uma linha divisória vertical ultrafina em gradiente translúcido, aplicando no lado esquerdo um padrão de grade pontilhada (*dot grid* ou *mesh grid* sutil) que desaparece suavemente (*mask-image: radial-gradient*) em direção ao formulário.
+>
+> ### 3. Efeito de Luz Seguindo o Mouse (Cursor Spotlight & Border Glow)
+> - **Aura de Luz Global (`CursorSpotlight`):** Crie um componente leve em cliente (usando `requestAnimationFrame` ou variáveis CSS `--mouse-x` e `--mouse-y` atualizadas no container principal, sem causar re-renders no React) que projeta um halo de luz radial esmeralda suave (`radial-gradient(450px circle at var(--mouse-x) var(--mouse-y), rgba(16, 185, 129, 0.10), transparent 80%)`) acompanhando o ponteiro do mouse pela tela.
+> - **Borda Iluminada Reativa nos Cards (`SpotlightCard`):** Aplique nos cards da Landing Page, no card de Login/Cadastro e nos cards do Dashboard um efeito de borda reativa onde o contorno do card (`1px`) acende sutilmente em verde esmeralda/branco translúcido no ponto mais próximo ao cursor do mouse conforme ele passa sobre ou perto dos cards.
+> - **Performance e Acessibilidade:** Desative o efeito automaticamente em dispositivos touch (`@media (hover: none)`) e mantenha toda a estilização organizada em arquivos CSS externos (usando CSS Custom Properties e classes em `camelCase`).
+
+**O que foi feito:** Atualização da paleta escura em `globals.css` para base Obsidian (`#06080D` e superfícies `#0C101A` / `backdrop-filter`), correção de `input:-webkit-autofill` para tema escuro, botão de alto contraste `.btn-landing-cta`, unificação do fundo em `/`, `/login` e `/cadastro` com horizonte luminoso (`.luminous-horizon-line`), malha pontilhada (`.dot-mesh-grid`) e divisor vertical luminoso (`.vertical-luminous-divider`), criação dos componentes `CursorSpotlight.jsx` e `SpotlightCard.jsx` com `requestAnimationFrame` (desativados em `@media (hover: none)`) aplicados na Landing Page, Auth e Dashboard.
