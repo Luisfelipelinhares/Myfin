@@ -1,16 +1,38 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getPrivateData } from "@/lib/data";
+import { currentMonth } from "@/lib/finance";
+import Navbar from "@/components/layout/Navbar";
+import TransactionsManager from "@/components/transactions/TransactionsManager";
 
-export default function MovimentacoesPage() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Movimentações",
+};
+
+export default async function MovimentacoesPage({ searchParams }) {
+  const { month = currentMonth() } = await searchParams;
+  const { user, profile, transactions, categories } = await getPrivateData({
+    month,
+    includeBudgets: false,
+  });
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-2xl font-bold text-slate-900">Movimentações</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Estrutura inicial da página de cadastro, edição, exclusão e histórico de
-        receitas e despesas.
-      </p>
-      <Link href="/" className="mt-4 inline-block text-sm text-emerald-700 hover:underline">
-        Voltar ao início
-      </Link>
-    </main>
+    <div className="app-shell">
+      <Navbar
+        activePath="/movimentacoes"
+        userName={profile?.name}
+        userEmail={user.email}
+      />
+      <TransactionsManager
+        initialTransactions={transactions}
+        initialCategories={categories}
+        month={month}
+      />
+    </div>
   );
 }

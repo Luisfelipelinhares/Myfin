@@ -22,6 +22,7 @@ O projeto está sendo desenvolvido como parte de uma atividade acadêmica, utili
 ### Ferramentas e serviços
 
 - **Next.js Server Actions:** operações e comunicação com o servidor.
+- **Framer Motion & date-fns:** micro-interações, números animados e manipulação de datas/recorrência.
 - **Supabase Auth:** autenticação e gerenciamento de usuários.
 - **Supabase Database:** armazenamento dos dados financeiros.
 - **Row Level Security (RLS):** proteção dos dados individuais dos usuários.
@@ -30,17 +31,23 @@ O projeto está sendo desenvolvido como parte de uma atividade acadêmica, utili
 
 ## ✨ Funcionalidades
 
-- [ ] Cadastro e autenticação de usuários.
-- [ ] Dashboard com resumo financeiro.
-- [ ] Cadastro, edição e exclusão de receitas.
-- [ ] Cadastro, edição e exclusão de despesas.
-- [ ] Separação entre despesas fixas e variáveis.
-- [ ] Visualização do saldo disponível.
-- [ ] Gráficos dinâmicos de receitas e despesas.
-- [ ] Filtros de movimentações por mês.
-- [ ] Relatórios financeiros por categoria.
-- [ ] Página de perfil e configurações pessoais.
-- [ ] Proteção dos dados de cada usuário.
+- [x] Cadastro e autenticação de usuários.
+- [x] Dashboard com resumo financeiro.
+- [x] Cadastro, edição e exclusão de receitas.
+- [x] Cadastro, edição e exclusão de despesas.
+- [x] Separação entre despesas fixas e variáveis.
+- [x] Visualização do saldo disponível.
+- [x] Gráficos dinâmicos de receitas e despesas.
+- [x] Filtros de movimentações por mês e por categoria, com troca instantânea e cache em memória.
+- [x] Lançamentos fixos recorrentes (receitas e despesas), com exclusão pontual ou encerramento de recorrência.
+- [x] Meta mensal de gastos dinâmica por mês, com opção de valor fixo herdado pelos meses futuros.
+- [x] Categorias personalizadas por usuário (nome, ícone e cor), com criação rápida no formulário e em Minha Conta.
+- [x] Relatórios financeiros por categoria e rota dinâmica mensal (`/relatorios/[mes]`).
+- [x] Alternância entre Modo Claro e Modo Escuro (Obsidian + Verde Esmeralda) com persistência.
+- [x] Página de perfil e configurações pessoais.
+- [x] Proteção dos dados de cada usuário (middleware + RLS).
+
+> A marcação acima refere-se ao código implementado. Para funcionar de ponta a ponta, preencha `.env.local` e aplique as migrations de `supabase/migrations/`.
 
 ---
 
@@ -71,20 +78,39 @@ myfin/
 │   │   ├── dashboard/
 │   │   ├── movimentacoes/
 │   │   ├── relatorios/
+│   │   │   └── [mes]/
+│   │   ├── api/
+│   │   │   └── transactions/
 │   │   ├── minha-conta/
 │   │   ├── layout.js
 │   │   └── page.js
 │   ├── components/
+│   │   ├── categories/
 │   │   ├── dashboard/
 │   │   ├── charts/
 │   │   ├── transactions/
+│   │   ├── ui/
 │   │   └── layout/
 │   ├── lib/
-│   │   └── supabase/
+│   │   ├── supabase/
+│   │   ├── data.js
+│   │   ├── finance.js
+│   │   └── useMonthTransactions.js
 │   └── actions/
+├── scripts/
+│   └── db-migrate.mjs
+├── supabase/
+│   └── migrations/
+│       ├── 20261207164300_initial_schema.sql
+│       ├── 20261208162400_create_categories.sql
+│       ├── 20261209170900_create_monthly_budgets.sql
+│       ├── 20261209190000_add_performance_indexes.sql
+│       └── 20261210000000_add_recurring_transactions.sql
 ├── .env.local
 ├── .env.example
+├── .env.production.example
 ├── .gitignore
+├── PROMPTS.md
 └── package.json
 ```
 
@@ -118,16 +144,51 @@ npm install
 
 ### 4. Configure as variáveis de ambiente
 
-Crie um arquivo `.env.local` na raiz do projeto:
+No PowerShell, na raiz do projeto:
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=sua_url_supabase
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_publica
+```powershell
+Copy-Item .env.example .env.local
+notepad .env.local
 ```
 
-Preencha os valores com as credenciais do seu projeto Supabase.
+Preencha com os valores do seu projeto Supabase (Project Settings → API):
 
-### 5. Execute o projeto
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_publica_anon
+```
+
+> Use somente a chave **anon/public** no front-end. Nunca coloque a `service_role` no `.env.local`.
+
+### 5. Execute as migrations do banco (tabelas e políticas RLS)
+
+As migrations ficam em `supabase/migrations/` e criam `profiles`, `transactions` (com suporte a recorrência), `categories`, `monthly_budgets`, índices compostos, trigger de perfil e políticas **RLS**.
+
+Você pode aplicá-las no terminal usando os scripts do `package.json`:
+
+- **Projeto vinculado (`supabase link`):**
+  ```bash
+  npm run db:login
+  npm run db:link
+  npm run db:push
+  ```
+- **Ambiente específico (`.env.<ambiente>`, ex.: `.env.production` ou `.env.staging`):**
+  Crie o arquivo a partir do modelo e preencha `SUPABASE_DB_URL` com a connection string do banco (Project Settings → Database → Connection string → Session pooler, porta `5432`):
+  ```powershell
+  Copy-Item .env.production.example .env.production
+  notepad .env.production
+  ```
+  Depois execute:
+  ```bash
+  npm run db:push:dry -- --env production
+  npm run db:push -- --env production
+  ```
+- **Stack local (Docker / `supabase start`):**
+  ```bash
+  npm run db:push -- --env local
+  ```
+
+### 6. Execute o projeto
 
 ```bash
 npm run dev
@@ -140,6 +201,31 @@ http://localhost:3000
 ```
 
 ---
+
+## 🧪 Comandos úteis no PowerShell
+
+```powershell
+# instalar dependências
+npm install
+
+# iniciar em modo desenvolvimento
+npm run dev
+
+# verificar se o projeto compila
+npm run build
+
+# iniciar a versão de produção (após o build)
+npm run start
+
+# verificar status das migrations
+npm run db:status -- --env production
+
+# simular e aplicar migrations
+npm run db:push:dry -- --env production
+npm run db:push -- --env production
+```
+
+Acesse `http://localhost:3000`.
 
 ## 🔐 Segurança
 

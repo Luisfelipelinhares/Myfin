@@ -1,15 +1,39 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getPrivateData } from "@/lib/data";
+import { currentMonth, windowStartForMonth } from "@/lib/finance";
+import Navbar from "@/components/layout/Navbar";
+import ReportsClient from "@/components/charts/ReportsClient";
 
-export default function RelatoriosPage() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Relatórios",
+};
+
+export default async function RelatoriosPage({ searchParams }) {
+  const { month = currentMonth() } = await searchParams;
+  const fromDate = windowStartForMonth(month, 5);
+  const { user, profile, transactions, categories } = await getPrivateData({
+    fromDate,
+    includeBudgets: false,
+  });
+
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-2xl font-bold text-slate-900">Relatórios</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Estrutura inicial da página de relatórios e gráficos financeiros.
-      </p>
-      <Link href="/" className="mt-4 inline-block text-sm text-emerald-700 hover:underline">
-        Voltar ao início
-      </Link>
-    </main>
+    <div className="app-shell">
+      <Navbar
+        activePath="/relatorios"
+        userName={profile?.name}
+        userEmail={user.email}
+      />
+      <ReportsClient
+        initialTransactions={transactions}
+        initialCategories={categories}
+        month={month}
+      />
+    </div>
   );
 }
